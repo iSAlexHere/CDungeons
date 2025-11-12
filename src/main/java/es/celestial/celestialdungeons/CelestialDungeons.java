@@ -100,6 +100,7 @@ public class CelestialDungeons extends JavaPlugin {
             // Initialize storage system
             Logger.info("Initializing storage system...");
             this.storageManager = new StorageManager(this);
+            this.storageManager.initialize();
             Logger.debug("Storage system initialized");
 
             // Initialize hooks
