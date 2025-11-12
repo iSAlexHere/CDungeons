@@ -49,6 +49,14 @@ public class DatabaseManager {
         FileConfiguration config = plugin.getConfigManager().getMainConfig();
 
         if (databaseType.equalsIgnoreCase("h2")) {
+            // Load H2 driver explicitly (required for Paper 1.21+ with Java 21)
+            // Note: H2 is relocated by maven-shade-plugin to avoid conflicts
+            try {
+                Class.forName("es.celestial.celestialdungeons.libs.h2.Driver");
+            } catch (ClassNotFoundException e) {
+                throw new SQLException("H2 driver not found in classpath. Make sure H2 is included in the plugin JAR.", e);
+            }
+
             // H2 Database
             String fileName = config.getString("database.h2.file", "celestialDungeons_data");
             File dbFile = new File(plugin.getDataFolder(), fileName);
