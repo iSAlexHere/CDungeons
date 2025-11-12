@@ -49,6 +49,14 @@ zones:
   # Auto-start zone when player joins
   auto-start: true
 
+  # Mob spawn area (rectangular perimeter)
+  # Mobs will spawn randomly within this rectangular area
+  # centered around the stage spawn location
+  mob-spawn-area:
+    x: 20.0  # Width (X axis) - mobs spawn from -10 to +10 blocks on X
+    z: 20.0  # Length (Z axis) - mobs spawn from -10 to +10 blocks on Z
+    y: 0.0   # Height variation (0 = spawn at ground level)
+
 # Combat System
 combat:
   # Enable custom damage calculation

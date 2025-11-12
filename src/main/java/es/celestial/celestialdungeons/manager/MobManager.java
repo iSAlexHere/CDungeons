@@ -144,6 +144,11 @@ public class MobManager {
         entity.setHealth(mobType.getMaxHealth());
         entity.setRemoveWhenFarAway(false);
 
+        // Disable AI for dungeon mobs (they stay in place)
+        entity.setAI(false);
+        entity.setGravity(true); // Keep gravity so they fall if spawned in air
+        entity.setInvulnerable(false); // Can still take damage
+
         // Create mob instance
         MobInstance mobInstance = new MobInstance(entity.getUniqueId(), mobType, entity, session);
         activeMobs.put(entity.getUniqueId(), mobInstance);
@@ -158,7 +163,7 @@ public class MobManager {
             plugin.getModelManager().applyModel(entity, mobType.getModelId());
         }
 
-        Logger.debug("Spawned mob: " + mobId + " at " + location);
+        Logger.debug("Spawned mob: " + mobId + " at " + location + " (AI disabled)");
         return mobInstance;
     }
 
@@ -179,21 +184,52 @@ public class MobManager {
             return;
         }
 
-        // Spawn mobs
-        for (int i = 0; i < mobCount; i++) {
-            String mobId = mobIds.get(new Random().nextInt(mobIds.size()));
+        // Get spawn area dimensions from config (rectangular area)
+        double spawnAreaX = plugin.getConfig().getDouble("zones.mob-spawn-area.x", 10.0);
+        double spawnAreaZ = plugin.getConfig().getDouble("zones.mob-spawn-area.z", 10.0);
+        double spawnAreaY = plugin.getConfig().getDouble("zones.mob-spawn-area.y", 0.0);
 
-            // Randomize location slightly
-            Location randomLoc = spawnLocation.clone().add(
-                (Math.random() - 0.5) * 5,
-                0,
-                (Math.random() - 0.5) * 5
-            );
+        Random random = new Random();
+
+        // Spawn mobs in rectangular area
+        for (int i = 0; i < mobCount; i++) {
+            String mobId = mobIds.get(random.nextInt(mobIds.size()));
+
+            // Randomize location within rectangular bounds
+            // Center the spawn area around the spawn location
+            double offsetX = (random.nextDouble() - 0.5) * spawnAreaX; // -5 to +5 if spawnAreaX = 10
+            double offsetY = random.nextDouble() * spawnAreaY; // 0 to Y if spawnAreaY > 0
+            double offsetZ = (random.nextDouble() - 0.5) * spawnAreaZ; // -5 to +5 if spawnAreaZ = 10
+
+            Location randomLoc = spawnLocation.clone().add(offsetX, offsetY, offsetZ);
+
+            // Ensure Y is valid (find ground if needed)
+            randomLoc.setY(findGroundLevel(randomLoc));
 
             spawnMob(mobId, randomLoc, session);
         }
 
-        Logger.debug("Spawned " + mobCount + " mobs for stage " + stage.getStageNumber());
+        Logger.debug("Spawned " + mobCount + " mobs in rectangular area " +
+                     spawnAreaX + "x" + spawnAreaZ + " for stage " + stage.getStageNumber());
+    }
+
+    /**
+     * Find ground level at location (simple raycast down)
+     */
+    private double findGroundLevel(Location loc) {
+        int startY = loc.getBlockY();
+        int maxDown = 10; // Look up to 10 blocks down
+
+        // Look down for solid block
+        for (int y = startY; y > startY - maxDown && y > 0; y--) {
+            Location checkLoc = new Location(loc.getWorld(), loc.getX(), y, loc.getZ());
+            if (checkLoc.getBlock().getType().isSolid()) {
+                return y + 1.0; // Spawn 1 block above solid ground
+            }
+        }
+
+        // If no ground found, use original Y
+        return loc.getY();
     }
 
     /**

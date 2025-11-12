@@ -44,6 +44,18 @@ commands:
     aliases: [cdlvl, cdxp]
     permission: celestialdungeons.level
 
+  edcurrency:
+    description: Currency management commands (annotation-based)
+    usage: /edcurrency <balance|give|take|set|reset>
+    aliases: [edcur, edmoney]
+    permission: CelestialDungeons.currency
+
+  edlevel:
+    description: Level and XP management commands (annotation-based)
+    usage: /edlevel <check|set|add|remove|addxp|setxp|reset>
+    aliases: [edlvl, edxp]
+    permission: CelestialDungeons.level
+
   rebirth:
     description: Rebirth system commands
     usage: /rebirth <info|perform|upgrade>
