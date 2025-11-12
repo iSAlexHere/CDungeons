@@ -145,6 +145,9 @@ public class RebirthManager {
         MessageUtil.sendRaw(player, "&aMoney Multiplier: &f" + getMoneyMultiplier(edPlayer) + "x");
         MessageUtil.sendRaw(player, "");
 
+        // Show title notification
+        plugin.getTitleManager().showRebirth(player, edPlayer.getRebirths());
+
         // Play effects
         player.playSound(player.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
         player.spigot().sendMessage(net.md_5.bungee.api.ChatMessageType.ACTION_BAR,

@@ -173,6 +173,9 @@ public class ZoneManager {
         placeholders.put("zone", zone.getDisplayName());
         MessageUtil.send(player, "zones.join-success", placeholders);
 
+        // Show title notification
+        plugin.getTitleManager().showZoneJoin(player, zone.getDisplayName());
+
         Logger.debug(player.getName() + " joined zone " + zoneId);
         return true;
     }
@@ -199,6 +202,10 @@ public class ZoneManager {
         }
 
         MessageUtil.send(player, "zones.leave-success");
+
+        // Show title notification
+        plugin.getTitleManager().showZoneLeave(player);
+
         Logger.debug(player.getName() + " left zone");
         return true;
     }
@@ -268,6 +275,9 @@ public class ZoneManager {
                 Map<String, String> placeholders = new HashMap<>();
                 placeholders.put("stage", String.valueOf(currentStage + 1));
                 MessageUtil.send(player, "zones.stage-complete", placeholders);
+
+                // Show title notification
+                plugin.getTitleManager().showStageComplete(player, currentStage + 1);
             }
         }
 
@@ -310,6 +320,9 @@ public class ZoneManager {
             Player player = Bukkit.getPlayer(playerId);
             if (player != null) {
                 MessageUtil.send(player, "zones.zone-complete");
+
+                // Show title notification
+                plugin.getTitleManager().showZoneComplete(player, session.getZone().getDisplayName());
 
                 // Give rewards
                 giveRewards(player, session.getZone());
