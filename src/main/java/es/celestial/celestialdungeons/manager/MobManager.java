@@ -269,6 +269,11 @@ public class MobManager {
                 }
             }
 
+            // Apply companion multiplier for money (Phase 3)
+            if (currencyType.equals(CurrencyType.MONEY.getId())) {
+                amount *= edPlayer.getCompanionMoneyMultiplier();
+            }
+
             // Give currency
             if (plugin.getCurrencyManager() != null) {
                 plugin.getCurrencyManager().addCurrency(playerId, currencyType, amount);

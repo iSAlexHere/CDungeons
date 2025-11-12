@@ -50,6 +50,12 @@ commands:
     aliases: [rb, prestige]
     permission: celestialdungeons.rebirth.use
 
+  companions:
+    description: Companion system commands
+    usage: /companions <gui|info|fuse>
+    aliases: [companion, comp, pets]
+    permission: celestialdungeons.companions.use
+
 permissions:
   celestialdungeons.*:
     description: All CelestialDungeons permissions
@@ -61,6 +67,7 @@ permissions:
       celestialdungeons.currency.*: true
       celestialdungeons.level.*: true
       celestialdungeons.rebirth.*: true
+      celestialdungeons.companions.*: true
 
   celestialdungeons.admin:
     description: Admin commands (reload, debug, etc.)
@@ -193,4 +200,13 @@ permissions:
 
   celestialdungeons.rebirth.use:
     description: Use rebirth system
+    default: true
+
+  celestialdungeons.companions.*:
+    description: All companion permissions
+    children:
+      celestialdungeons.companions.use: true
+
+  celestialdungeons.companions.use:
+    description: Use companion system
     default: true

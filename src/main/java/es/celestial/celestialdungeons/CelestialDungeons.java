@@ -284,6 +284,7 @@ public class CelestialDungeons extends JavaPlugin {
         getCommand("boosters").setExecutor(new BoosterCommand(this));
         getCommand("crystals").setExecutor(new CrystalCommand(this));
         getCommand("rebirth").setExecutor(new RebirthCommand(this));
+        getCommand("companions").setExecutor(new CompanionCommand(this));
 
         // Register annotation-based commands
         commandManager.registerCommands(

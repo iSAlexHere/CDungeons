@@ -50,6 +50,8 @@ public class InventoryListener implements Listener {
             handleBoostersGuiClick(player, clickedItem);
         } else if ("rebirth".equals(guiType)) {
             handleRebirthGuiClick(player, clickedItem, event.getSlot());
+        } else if ("companions".equals(guiType)) {
+            handleCompanionGuiClick(player, clickedItem, event.getSlot(), event.isShiftClick());
         }
     }
 
@@ -139,5 +141,85 @@ public class InventoryListener implements Listener {
                 Logger.debug(player.getName() + " purchased upgrade: " + upgradeType);
             }
         }
+    }
+
+    /**
+     * Handle companion GUI click (Phase 3)
+     */
+    private void handleCompanionGuiClick(Player player, ItemStack item, int slot, boolean shiftClick) {
+        es.celestial.celestialdungeons.storage.data.EdPlayer edPlayer =
+            plugin.getStorageManager().getPlayer(player.getUniqueId());
+
+        if (edPlayer == null) return;
+
+        // Buy slot button (slot 49)
+        if (slot == 49) {
+            plugin.getCompanionManager().purchaseCompanionSlot(player);
+
+            // Refresh GUI
+            player.closeInventory();
+            plugin.getGuiManager().closeGui(player.getUniqueId());
+            plugin.getGuiManager().openCompanionGui(player);
+            return;
+        }
+
+        // Get companion ID from lore
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null || !meta.hasLore()) return;
+
+        List<String> lore = meta.getLore();
+        String idLine = null;
+        for (String line : lore) {
+            if (line.contains("ID: ")) {
+                idLine = line.replace("§8ID: ", "");
+                break;
+            }
+        }
+
+        if (idLine == null) return;
+
+        // Find companion by partial ID match
+        java.util.UUID companionId = null;
+        for (java.util.UUID id : edPlayer.getCompanions().keySet()) {
+            if (id.toString().startsWith(idLine)) {
+                companionId = id;
+                break;
+            }
+        }
+
+        if (companionId == null) return;
+
+        es.celestial.celestialdungeons.model.Companion companion = edPlayer.getCompanion(companionId);
+        if (companion == null) return;
+
+        // Shift+Click = Select for fusion (TODO: implement fusion GUI)
+        if (shiftClick) {
+            es.celestial.celestialdungeons.util.MessageUtil.sendRaw(player,
+                "&eFusion system coming soon! For now, use /companions fuse <id1> <id2>");
+            return;
+        }
+
+        // Normal click = Toggle active
+        if (companion.isActive()) {
+            // Deactivate
+            edPlayer.setActiveCompanion(null);
+            es.celestial.celestialdungeons.util.MessageUtil.sendRaw(player,
+                "&7Deactivated companion");
+        } else {
+            // Activate
+            edPlayer.setActiveCompanion(companionId);
+            es.celestial.celestialdungeons.util.MessageUtil.sendRaw(player,
+                "&aActivated companion: " + companion.getDisplayName());
+            es.celestial.celestialdungeons.util.MessageUtil.sendRaw(player,
+                "&eMoney Multiplier: &f+" + String.format("%.2f", companion.getMoneyMultiplier()) + "x");
+        }
+
+        // Play sound
+        player.playSound(player.getLocation(), org.bukkit.Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+
+        // Refresh GUI
+        player.closeInventory();
+        plugin.getGuiManager().closeGui(player.getUniqueId());
+        plugin.getGuiManager().openCompanionGui(player);
     }
 }
