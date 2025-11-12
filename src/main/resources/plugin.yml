@@ -1,7 +1,7 @@
 name: CelestialDungeons
 version: '${project.version}'
 main: es.celestial.celestialdungeons.CelestialDungeons
-api-version: 1.13
+api-version: '1.21'
 author: Celestial
 description: RPG Dungeon plugin with zones, custom combat, enchantments, and leveling
 website: https://github.com/celestial/celestialdungeons
