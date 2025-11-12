@@ -50,6 +50,7 @@ public class CelestialDungeons extends JavaPlugin {
     private XpBarManager xpBarManager;
     private CrystalManager crystalManager;
     private ModelManager modelManager;
+    private TitleManager titleManager;
 
     // Phase 1: Core Gameplay Loop Managers
     private ToolExpManager toolExpManager;
@@ -231,6 +232,7 @@ public class CelestialDungeons extends JavaPlugin {
         this.bossBarManager = new BossBarManager(this);
         this.actionbarManager = new ActionbarManager(this);
         this.xpBarManager = new XpBarManager(this);
+        this.titleManager = new TitleManager(this);
 
         // Utility managers
         this.actionManager = new ActionManager(this);
@@ -430,6 +432,10 @@ public class CelestialDungeons extends JavaPlugin {
 
     public RebirthManager getRebirthManager() {
         return rebirthManager;
+    }
+
+    public TitleManager getTitleManager() {
+        return titleManager;
     }
 
     public boolean isDebugMode() {

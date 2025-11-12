@@ -92,6 +92,8 @@ public class CombatListener implements Listener {
 
             if (isCritical) {
                 MessageUtil.send(player, "combat.mob-critical", placeholders);
+                // Show critical hit title (disabled by default in config)
+                plugin.getTitleManager().showCriticalHit(player, damage);
             } else {
                 MessageUtil.send(player, "combat.mob-hit", placeholders);
             }

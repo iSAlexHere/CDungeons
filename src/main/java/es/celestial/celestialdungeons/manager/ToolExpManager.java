@@ -117,6 +117,9 @@ public class ToolExpManager {
             message = message.replace("{level}", String.valueOf(edPlayer.getSwordLevel()));
             MessageUtil.sendRaw(player, message);
 
+            // Show title notification
+            plugin.getTitleManager().showSwordLevelUp(player, edPlayer.getSwordLevel());
+
             // Play sound
             player.playSound(player.getLocation(),
                 org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 2.0f);
