@@ -47,11 +47,11 @@ public class ConfigManager {
         mainConfig = loadConfig("config.yml");
         messagesConfig = loadConfig("messages.yml");
 
-        // Load data configs
-        zonesConfig = loadConfig("zones.yml", true);
-        mobsConfig = loadConfig("mobs.yml", true);
-        swordsConfig = loadConfig("swords.yml", true);
-        enchantsConfig = loadConfig("enchants.yml", true);
+        // Load data configs - now with default content from resources
+        zonesConfig = loadConfig("zones.yml");
+        mobsConfig = loadConfig("mobs.yml");
+        swordsConfig = loadConfig("swords.yml");
+        enchantsConfig = loadConfig("enchants.yml");
 
         Logger.debug("All configuration files loaded");
     }
