@@ -168,6 +168,12 @@ integrations:
   # Vault integration (future)
   vault: false
 
+# Sword System
+swords:
+  # Starter sword ID from swords.yml (given to new players)
+  # Players receive this sword in slot 0 and it cannot be dropped or moved
+  starter-sword-id: "wooden_starter"
+
 # Sword Leveling System (Tool EXP)
 sword-leveling:
   # Enable sword leveling

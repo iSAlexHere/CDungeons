@@ -127,6 +127,9 @@ public class ToolExpManager {
 
         // Check if unlocked new enchants
         checkEnchantUnlocks(player, edPlayer.getSwordLevel());
+
+        // Update sword lore with new level/exp
+        plugin.getSwordManager().updateMainSwordLore(player);
     }
 
     /**

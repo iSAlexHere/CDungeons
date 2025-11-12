@@ -8,6 +8,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.*;
 
@@ -180,5 +181,86 @@ public class SwordManager {
         }
 
         return 0.0;
+    }
+
+    /**
+     * Update sword lore with current level, exp, and enchants
+     */
+    public void updateSwordLore(Player player, ItemStack swordItem) {
+        if (swordItem == null || !swordItem.hasItemMeta()) return;
+
+        ItemMeta meta = swordItem.getItemMeta();
+        if (meta == null) return;
+
+        // Get player data
+        es.celestial.celestialdungeons.storage.data.EdPlayer edPlayer =
+            plugin.getStorageManager().getPlayer(player.getUniqueId());
+        if (edPlayer == null) return;
+
+        // Get sword info
+        CustomSword sword = getSwordFromItem(swordItem);
+        int swordLevel = edPlayer.getSwordLevel();
+        double swordExp = edPlayer.getSwordExp();
+        double requiredExp = plugin.getToolExpManager().getRequiredExp(swordLevel);
+
+        // Build new lore
+        List<String> newLore = new ArrayList<>();
+
+        // Add base sword lore if it exists
+        if (sword != null && sword.getLore() != null && !sword.getLore().isEmpty()) {
+            for (String line : sword.getLore()) {
+                // Skip old level/exp/enchant lines
+                if (!line.contains("Level:") &&
+                    !line.contains("XP:") &&
+                    !line.contains("Enchants:") &&
+                    !line.contains("Cannot be dropped") &&
+                    line.trim().length() > 0) {
+                    newLore.add(line);
+                }
+            }
+        }
+
+        // Add warning
+        newLore.add(es.celestial.celestialdungeons.util.MessageUtil.colorize("&cCannot be dropped or moved!"));
+        newLore.add("");
+
+        // Add level and exp
+        newLore.add(es.celestial.celestialdungeons.util.MessageUtil.colorize(
+            "&eLevel: &f" + swordLevel));
+        newLore.add(es.celestial.celestialdungeons.util.MessageUtil.colorize(
+            "&eXP: &f" + String.format("%.1f", swordExp) + "&7/&f" + String.format("%.0f", requiredExp)));
+
+        // Add active enchants
+        Map<String, Integer> activeEnchants = edPlayer.getActiveEnchants();
+        if (activeEnchants != null && !activeEnchants.isEmpty()) {
+            newLore.add("");
+            newLore.add(es.celestial.celestialdungeons.util.MessageUtil.colorize("&d&lActive Enchants:"));
+            for (Map.Entry<String, Integer> entry : activeEnchants.entrySet()) {
+                String enchantId = entry.getKey();
+                int level = entry.getValue();
+
+                // Get enchant display name from EnchantManager
+                es.celestial.celestialdungeons.model.CustomEnchant enchant =
+                    plugin.getEnchantManager().getEnchant(enchantId);
+
+                String displayName = enchant != null ? enchant.getDisplayName() : enchantId;
+                newLore.add(es.celestial.celestialdungeons.util.MessageUtil.colorize(
+                    "  &d• &f" + displayName + " &7" + level));
+            }
+        }
+
+        meta.setLore(newLore);
+        swordItem.setItemMeta(meta);
+    }
+
+    /**
+     * Update main sword lore for player (slot 0)
+     */
+    public void updateMainSwordLore(Player player) {
+        ItemStack mainSword = player.getInventory().getItem(0);
+        if (mainSword != null && !mainSword.getType().isAir()) {
+            updateSwordLore(player, mainSword);
+            player.getInventory().setItem(0, mainSword);
+        }
     }
 }
