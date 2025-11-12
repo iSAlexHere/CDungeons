@@ -56,6 +56,9 @@ public class CelestialDungeons extends JavaPlugin {
     private ToolExpManager toolExpManager;
     private RebirthManager rebirthManager;
 
+    // Phase 3: Companions & Money System
+    private CompanionManager companionManager;
+
     // API
     private CelestialDungeonsAPI api;
 
@@ -222,6 +225,10 @@ public class CelestialDungeons extends JavaPlugin {
         this.toolExpManager = new ToolExpManager(this);
         this.rebirthManager = new RebirthManager(this);
         Logger.debug("Tool EXP and Rebirth managers initialized");
+
+        // Phase 3: Companions & Money System
+        this.companionManager = new CompanionManager(this);
+        Logger.debug("Companion manager initialized");
 
         // Zone and mob managers
         this.zoneManager = new ZoneManager(this);
@@ -436,6 +443,10 @@ public class CelestialDungeons extends JavaPlugin {
 
     public TitleManager getTitleManager() {
         return titleManager;
+    }
+
+    public CompanionManager getCompanionManager() {
+        return companionManager;
     }
 
     public boolean isDebugMode() {

@@ -42,6 +42,11 @@ public class EdPlayer {
     private int rebirthPoints;
     private Map<String, Integer> rebirthUpgrades; // souls, essence, enchant, damage
 
+    // Companions (Phase 3)
+    private Map<UUID, es.celestial.celestialdungeons.model.Companion> companions;
+    private UUID activeCompanionId;
+    private int companionSlots; // Max companions player can store
+
     // Stats
     private long lastSeen;
     private long firstJoin;
@@ -74,6 +79,11 @@ public class EdPlayer {
         this.rebirthUpgrades.put("essence", 0);
         this.rebirthUpgrades.put("enchant", 0);
         this.rebirthUpgrades.put("damage", 0);
+
+        // Companions
+        this.companions = new HashMap<>();
+        this.activeCompanionId = null;
+        this.companionSlots = 5; // Default 5 slots
 
         this.firstJoin = System.currentTimeMillis();
         this.lastSeen = System.currentTimeMillis();
@@ -365,5 +375,120 @@ public class EdPlayer {
 
     public void addRebirthUpgrade(String type, int levels) {
         rebirthUpgrades.put(type, getRebirthUpgrade(type) + levels);
+    }
+
+    // ===== Companion Methods (Phase 3) =====
+
+    /**
+     * Get all companions
+     */
+    public Map<UUID, es.celestial.celestialdungeons.model.Companion> getCompanions() {
+        return companions;
+    }
+
+    /**
+     * Add companion
+     */
+    public boolean addCompanion(es.celestial.celestialdungeons.model.Companion companion) {
+        if (companions.size() >= companionSlots) {
+            return false; // No slots available
+        }
+        companions.put(companion.getCompanionId(), companion);
+        return true;
+    }
+
+    /**
+     * Remove companion
+     */
+    public void removeCompanion(UUID companionId) {
+        companions.remove(companionId);
+        if (companionId.equals(activeCompanionId)) {
+            activeCompanionId = null;
+        }
+    }
+
+    /**
+     * Get companion by ID
+     */
+    public es.celestial.celestialdungeons.model.Companion getCompanion(UUID companionId) {
+        return companions.get(companionId);
+    }
+
+    /**
+     * Get active companion
+     */
+    public es.celestial.celestialdungeons.model.Companion getActiveCompanion() {
+        if (activeCompanionId == null) {
+            return null;
+        }
+        return companions.get(activeCompanionId);
+    }
+
+    /**
+     * Set active companion
+     */
+    public void setActiveCompanion(UUID companionId) {
+        // Deactivate current
+        if (activeCompanionId != null) {
+            es.celestial.celestialdungeons.model.Companion current = companions.get(activeCompanionId);
+            if (current != null) {
+                current.setActive(false);
+            }
+        }
+
+        // Activate new
+        this.activeCompanionId = companionId;
+        if (companionId != null) {
+            es.celestial.celestialdungeons.model.Companion newActive = companions.get(companionId);
+            if (newActive != null) {
+                newActive.setActive(true);
+            }
+        }
+    }
+
+    /**
+     * Get companion money multiplier
+     */
+    public double getCompanionMoneyMultiplier() {
+        es.celestial.celestialdungeons.model.Companion active = getActiveCompanion();
+        if (active == null) {
+            return 1.0; // No bonus
+        }
+        return 1.0 + active.getMoneyMultiplier();
+    }
+
+    /**
+     * Get number of companion slots
+     */
+    public int getCompanionSlots() {
+        return companionSlots;
+    }
+
+    /**
+     * Set companion slots
+     */
+    public void setCompanionSlots(int slots) {
+        this.companionSlots = Math.max(1, slots);
+    }
+
+    /**
+     * Add companion slots
+     */
+    public void addCompanionSlots(int amount) {
+        this.companionSlots += amount;
+    }
+
+    /**
+     * Check if companion slots are full
+     */
+    public boolean isCompanionSlotsFull() {
+        return companions.size() >= companionSlots;
+    }
+
+    /**
+     * Get available companion slots
+     */
+    public int getAvailableCompanionSlots() {
+        return Math.max(0, companionSlots - companions.size());
     }
 }

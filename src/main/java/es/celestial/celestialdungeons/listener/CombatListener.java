@@ -151,6 +151,15 @@ public class CombatListener implements Listener {
         // Give sword exp for kill
         plugin.getToolExpManager().onKill(killer);
 
+        // Chance to drop companion egg (Phase 3)
+        es.celestial.celestialdungeons.storage.data.EdPlayer edPlayer =
+            plugin.getStorageManager().getPlayer(killer.getUniqueId());
+        if (edPlayer != null && edPlayer.isInZone()) {
+            String zoneId = edPlayer.getCurrentZoneId();
+            int zoneLevel = edPlayer.getCurrentStage() + 1; // Stage as zone level
+            plugin.getCompanionManager().onMobKill(killer, mobInstance.getMobType().getId(), zoneId, zoneLevel);
+        }
+
         // Update summary
         plugin.getSummaryManager().addMobKill(killer.getUniqueId(), mobInstance.getMobType().getDisplayName());
         plugin.getSummaryManager().addXPGained(killer.getUniqueId(), xp);
