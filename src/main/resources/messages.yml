@@ -1,0 +1,194 @@
+# CelestialDungeons Messages File
+# Color codes: &0-&9, &a-&f, &l (bold), &m (strikethrough), &n (underline), &o (italic)
+
+# General Messages
+prefix: "&8[&6CelestialDungeons&8]&r"
+no-permission: "&cYou don't have permission to do that!"
+player-only: "&cThis command can only be used by players!"
+reload-success: "&aConfiguration reloaded successfully!"
+debug-enabled: "&aDebug mode enabled!"
+debug-disabled: "&cDebug mode disabled!"
+
+# Zone Messages
+zones:
+  join-success: "&aYou joined zone: &e{zone}"
+  leave-success: "&aYou left the zone!"
+  already-in-zone: "&cYou are already in a zone! Leave first with /zones leave"
+  not-in-zone: "&cYou are not in any zone!"
+  zone-not-found: "&cZone '{zone}' not found!"
+  zone-full: "&cThis zone is full! Try again later."
+  stage-complete: "&aStage {stage} completed! Moving to next stage..."
+  zone-complete: "&6&lCongratulations! You completed the zone!"
+  teleporting: "&eTeleporting to zone..."
+
+  # Zone list format
+  list-header: "&6&m          &r &e&lAvailable Zones &6&m          "
+  list-entry: "&8• &e{zone} &7- &f{description}"
+  list-footer: "&7Use /zones join <zone> to enter"
+
+  # Zone info
+  info-header: "&6&m          &r &e&lZone Info &6&m          "
+  info-name: "&eZone: &f{zone}"
+  info-description: "&eDescription: &f{description}"
+  info-stages: "&eStages: &f{stages}"
+  info-difficulty: "&eDifficulty: &f{difficulty}"
+  info-rewards: "&eRewards: &f{rewards}"
+
+# Combat Messages
+combat:
+  mob-hit: "&cYou hit {mob} for &e{damage} &cdamage!"
+  mob-killed: "&aYou killed {mob}!"
+  mob-critical: "&6&lCRITICAL HIT! &e{damage} damage!"
+  auto-hit-started: "&aAuto-hit enabled for {mob}"
+  auto-hit-stopped: "&cAuto-hit disabled"
+  out-of-range: "&cTarget is out of range!"
+
+# Leveling Messages
+leveling:
+  level-up: "&6&lLEVEL UP! &eYou are now level {level}!"
+  xp-gained: "&a+{xp} XP"
+  max-level: "&eYou are already at max level!"
+
+  # Actionbar format
+  xp-bar: "&e{current_xp}&7/&6{required_xp} XP &8| &aLevel {level}"
+
+# Sword Leveling Messages
+sword-leveling:
+  level-up: "&6&l⚔ SWORD LEVEL UP! &eYour sword is now level {level}!"
+  exp-gained: "&a+{exp} Sword EXP"
+  swing-exp: "&7+{exp} EXP"
+  kill-exp: "&a+{exp} Sword EXP &7(Kill)"
+
+  # Progress display
+  progress-bar: "&7[{bar}&7] &e{current}&7/&6{required} &7({percent}%)"
+
+  # Stats display
+  stats-header: "&6&m          &r &e&lSword Stats &6&m          "
+  stats-level: "&eSword Level: &f{level}"
+  stats-exp: "&eExperience: &f{current}/{required}"
+  stats-swings: "&eTotal Swings: &f{swings}"
+  stats-progress: "&eProgress: {bar} &7{percent}%"
+
+# Rebirth Messages
+rebirth:
+  # Rebirth success/failure
+  success: "&6&l✦ REBIRTH! &eYou are now on rebirth {rebirths}!"
+  not-enough-money: "&cYou need &6{required} Money &cto rebirth! You have: &6{current}"
+
+  # Rebirth info
+  info: |-
+    &6&m          &r &e&lRebirth Info &6&m
+    &eRebirths: &f{rebirths}
+    &eRebirth Points: &f{points}
+    &7
+    &eMoney: &f{money} &7/ &6{required}
+    &7
+    &6&lMultipliers:
+    &eBase Money: &f{money_mult}
+    &7
+    &6&lUpgrades:
+    &bSouls &7(Lv. {souls_level}&7): &f{souls_mult} &7multiplier
+    &dEssence &7(Lv. {essence_level}&7): &f{essence_mult} &7multiplier
+    &5Enchant &7(Lv. {enchant_level}&7): &f{enchant_mult} &7multiplier
+    &cDamage &7(Lv. {damage_level}&7): &f{damage_mult} &7multiplier
+
+  # Rebirth upgrades
+  upgrade-success: "&aUpgraded {upgrade} to level {level}!"
+  not-enough-points: "&cYou need &e{cost} Rebirth Points &cto upgrade {upgrade}! You have: &e{points}"
+  max-upgrade-level: "&cThis upgrade is already at max level!"
+
+  # Upgrade names
+  upgrade-souls: "&bSouls Multiplier"
+  upgrade-essence: "&dEssence Multiplier"
+  upgrade-enchant: "&5Enchant Multiplier"
+  upgrade-damage: "&cDamage Multiplier"
+
+# Currency Messages
+currency:
+  received: "&a+{amount} {currency}"
+  removed: "&c-{amount} {currency}"
+  not-enough: "&cYou don't have enough {currency}!"
+  balance: "&eYour {currency}: &f{amount}"
+
+  # Currency names
+  money: "&6Money"
+  souls: "&bSouls"
+  essence: "&dEssence"
+  coins: "&6Coins"
+  gems: "&bGems"
+  tokens: "&dTokens"
+
+# Enchantment Messages
+enchantments:
+  activated: "&d&l✦ &5{enchant} &dactivated!"
+  level-up: "&dEnchantment {enchant} leveled up to &5{level}&d!"
+  max-level: "&eThis enchantment is already at max level!"
+  not-found: "&cEnchantment '{enchant}' not found!"
+
+# Booster Messages
+boosters:
+  activated: "&aBooster &e{booster} &aactivated for &e{duration}!"
+  expired: "&cBooster &e{booster} &chas expired!"
+  already-active: "&cYou already have this booster active!"
+  list-header: "&6&m          &r &e&lActive Boosters &6&m          "
+  list-entry: "&8• &e{booster} &7- &f{multiplier}x &7(&a{time_left}&7)"
+  list-empty: "&7You have no active boosters"
+
+  # Booster types
+  xp: "XP Booster"
+  damage: "Damage Booster"
+  currency: "Currency Booster"
+  drop_rate: "Drop Rate Booster"
+
+# Crystal Messages
+crystals:
+  received: "&aYou received &d{crystal}&a!"
+  used: "&dYou used {crystal}&a!"
+  not-enough: "&cYou don't have any {crystal}!"
+
+# GUI Messages
+gui:
+  loading: "&eLoading..."
+  click-to-select: "&eClick to select"
+  locked: "&cLocked!"
+  unlocked: "&aUnlocked!"
+
+# Error Messages
+errors:
+  invalid-number: "&cInvalid number: {input}"
+  invalid-player: "&cPlayer '{player}' not found!"
+  command-error: "&cAn error occurred while executing the command!"
+  database-error: "&cDatabase error! Contact an administrator."
+  loading-error: "&cFailed to load data! Check console for details."
+
+# Help Messages
+help:
+  header: "&6&m          &r &e&lCelestialDungeons Help &6&m          "
+  footer: "&7Use /celestialdungeons <command> for more info"
+
+  # Command list
+  celestialdungeons: "&e/celestialdungeons reload &7- Reload configuration"
+  celestialdungeons-debug: "&e/celestialdungeons debug &7- Toggle debug mode"
+  zones-join: "&e/zones join <zone> &7- Join a zone"
+  zones-leave: "&e/zones leave &7- Leave current zone"
+  zones-list: "&e/zones list &7- List all zones"
+  zones-info: "&e/zones info <zone> &7- Show zone info"
+  boosters-list: "&e/boosters list &7- List active boosters"
+  boosters-give: "&e/boosters give <player> <type> <duration> &7- Give booster"
+  crystals-give: "&e/crystals give <player> <type> <amount> &7- Give crystals"
+
+# Boss Bar Messages
+bossbar:
+  mob-health: "&c{mob} &7- &c{health}&7/&c{max_health} HP"
+  zone-progress: "&eZone Progress: &a{progress}%"
+
+# Action Bar Messages
+actionbar:
+  in-combat: "&cIn Combat &7- &e{mob} &7(&c{health} HP&7)"
+  zone-info: "&eZone: &f{zone} &8| &eStage: &f{stage}"
+  cooldown: "&cCooldown: &e{seconds}s"
+
+# Placeholder Messages (for PlaceholderAPI)
+placeholders:
+  no-zone: "None"
+  no-data: "N/A"

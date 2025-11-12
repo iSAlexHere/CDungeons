@@ -1,0 +1,144 @@
+# CelestialDungeons - Zones Configuration Example
+# Copy this file to zones.yml and configure your zones
+
+zones:
+  # Example zone: Forest Temple
+  forest_temple:
+    display-name: "&a&lForest Temple"
+    description: "A mysterious temple hidden in the forest"
+    max-players: 5
+    enabled: true
+
+    spawn-location:
+      world: "world"
+      x: 100
+      y: 64
+      z: 200
+      yaw: 0
+      pitch: 0
+
+    stages:
+      1:
+        mobs:
+          - forest_zombie
+          - forest_skeleton
+        mob-count: 8
+        spawn-location:
+          world: "world"
+          x: 105
+          y: 64
+          z: 205
+
+      2:
+        mobs:
+          - forest_spider
+          - forest_skeleton
+        mob-count: 12
+        spawn-location:
+          world: "world"
+          x: 110
+          y: 64
+          z: 210
+
+      3:
+        mobs:
+          - forest_boss
+        mob-count: 1
+        spawn-location:
+          world: "world"
+          x: 115
+          y: 64
+          z: 215
+
+  # Example zone: Desert Pyramid
+  desert_pyramid:
+    display-name: "&6&lDesert Pyramid"
+    description: "An ancient pyramid filled with treasures"
+    max-players: 4
+    enabled: true
+
+    spawn-location:
+      world: "world"
+      x: -100
+      y: 64
+      z: -200
+      yaw: 0
+      pitch: 0
+
+    stages:
+      1:
+        mobs:
+          - desert_mummy
+          - desert_scorpion
+        mob-count: 10
+        spawn-location:
+          world: "world"
+          x: -95
+          y: 64
+          z: -195
+
+      2:
+        mobs:
+          - desert_guardian
+        mob-count: 3
+        spawn-location:
+          world: "world"
+          x: -90
+          y: 64
+          z: -190
+
+      3:
+        mobs:
+          - pharaoh_boss
+        mob-count: 1
+        spawn-location:
+          world: "world"
+          x: -85
+          y: 64
+          z: -185
+
+  # Example zone: Ice Cave
+  ice_cave:
+    display-name: "&b&lIce Cave"
+    description: "A frozen cave with deadly creatures"
+    max-players: 3
+    enabled: true
+
+    spawn-location:
+      world: "world"
+      x: 0
+      y: 64
+      z: -500
+      yaw: 0
+      pitch: 0
+
+    stages:
+      1:
+        mobs:
+          - ice_zombie
+        mob-count: 6
+        spawn-location:
+          world: "world"
+          x: 5
+          y: 64
+          z: -495
+
+      2:
+        mobs:
+          - ice_golem
+        mob-count: 4
+        spawn-location:
+          world: "world"
+          x: 10
+          y: 64
+          z: -490
+
+      3:
+        mobs:
+          - ice_king
+        mob-count: 1
+        spawn-location:
+          world: "world"
+          x: 15
+          y: 64
+          z: -485

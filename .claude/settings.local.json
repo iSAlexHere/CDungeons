@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find:*)",
+      "Bash(powershell -Command \"Get-ChildItem -Path ''c:\\Users\\Administrator\\Desktop\\EdDungeons-FromScratch\\src\\main\\java'' -Filter ''*.java'' -Recurse | ForEach-Object { (Get-Content $_FullName -Raw) -replace ''package es\\.celestial\\.eddungeons'', ''package es.celestial.celestialdungeons'' -replace ''import es\\.celestial\\.eddungeons'', ''import es.celestial.celestialdungeons'' -replace ''es\\.celestial\\.eddungeons\\.'', ''es.celestial.celestialdungeons.'' | Set-Content $_FullName -NoNewline }\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:\\Users\\Administrator\\Desktop\\EdDungeons-FromScratch\\replace.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:\\Users\\Administrator\\Desktop\\EdDungeons-FromScratch\\replace-md.ps1\")",
+      "Bash(dir:*)",
+      "Bash(move:*)",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:\\Users\\Administrator\\Desktop\\EdDungeons-FromScratch\\fix-api-names.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:\\Users\\Administrator\\Desktop\\EdDungeons-FromScratch\\rename-files.ps1\")",
+      "Bash(mvn clean:*)",
+      "Bash(mvn package:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
