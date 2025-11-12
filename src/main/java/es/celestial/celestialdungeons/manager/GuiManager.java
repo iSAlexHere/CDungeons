@@ -310,7 +310,13 @@ public class GuiManager {
 
             // Add glow effect if active
             if (isActive) {
-                companionItem.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.DURABILITY, 1);
+                // Use unbreaking enchantment for glow effect (1.21+ compatible)
+                org.bukkit.enchantments.Enchantment unbreaking = org.bukkit.enchantments.Enchantment.getByKey(
+                    org.bukkit.NamespacedKey.minecraft("unbreaking")
+                );
+                if (unbreaking != null) {
+                    companionItem.addUnsafeEnchantment(unbreaking, 1);
+                }
                 ItemMeta meta = companionItem.getItemMeta();
                 if (meta != null) {
                     meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ENCHANTS);
