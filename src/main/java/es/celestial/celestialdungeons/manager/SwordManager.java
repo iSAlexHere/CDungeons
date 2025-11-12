@@ -231,7 +231,7 @@ public class SwordManager {
             "&eXP: &f" + String.format("%.1f", swordExp) + "&7/&f" + String.format("%.0f", requiredExp)));
 
         // Add active enchants
-        Map<String, Integer> activeEnchants = edPlayer.getActiveEnchants();
+        Map<String, Integer> activeEnchants = edPlayer.getEnchantments();
         if (activeEnchants != null && !activeEnchants.isEmpty()) {
             newLore.add("");
             newLore.add(es.celestial.celestialdungeons.util.MessageUtil.colorize("&d&lActive Enchants:"));
