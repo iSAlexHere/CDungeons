@@ -229,6 +229,123 @@ public class GuiManager {
     }
 
     /**
+     * Open companion GUI (Phase 3)
+     */
+    public void openCompanionGui(Player player) {
+        es.celestial.celestialdungeons.storage.data.EdPlayer edPlayer =
+            plugin.getStorageManager().getPlayer(player.getUniqueId());
+
+        if (edPlayer == null) return;
+
+        Inventory inv = Bukkit.createInventory(null, 54, MessageUtil.colorize("&e&lCompanions Storage"));
+
+        Map<UUID, es.celestial.celestialdungeons.model.Companion> companions = edPlayer.getCompanions();
+        UUID activeId = edPlayer.getActiveCompanion() != null ?
+            edPlayer.getActiveCompanion().getCompanionId() : null;
+
+        // Info item (slot 4)
+        List<String> infoLore = new ArrayList<>();
+        infoLore.add("&7");
+        infoLore.add("&eCompanions: &f" + companions.size() + "/" + edPlayer.getCompanionSlots());
+        infoLore.add("&eActive Multiplier: &a+" +
+            String.format("%.2f", (edPlayer.getCompanionMoneyMultiplier() - 1.0)) + "x Money");
+        infoLore.add("&7");
+        infoLore.add("&7Companions give you increased");
+        infoLore.add("&7money from mob kills!");
+
+        ItemStack infoItem = createItem(Material.BOOK, "&e&lCompanions Info", infoLore);
+        inv.setItem(4, infoItem);
+
+        // Add companion slots button (slot 49)
+        List<String> slotLore = new ArrayList<>();
+        slotLore.add("&7");
+        slotLore.add("&eCurrent Slots: &f" + edPlayer.getCompanionSlots());
+        slotLore.add("&eCost: &6$" + plugin.getCompanionManager().getUpgradeCost("slot"));
+        slotLore.add("&7");
+        slotLore.add("&aClick to purchase!");
+
+        ItemStack slotItem = createItem(Material.CHEST, "&6&lBuy Companion Slot", slotLore);
+        inv.setItem(49, slotItem);
+
+        // Display companions (slots 10-43)
+        int[] displaySlots = {
+            10, 11, 12, 13, 14, 15, 16,
+            19, 20, 21, 22, 23, 24, 25,
+            28, 29, 30, 31, 32, 33, 34,
+            37, 38, 39, 40, 41, 42, 43
+        };
+
+        int slotIndex = 0;
+        for (es.celestial.celestialdungeons.model.Companion companion : companions.values()) {
+            if (slotIndex >= displaySlots.length) break;
+
+            boolean isActive = companion.getCompanionId().equals(activeId);
+
+            List<String> companionLore = new ArrayList<>();
+            companionLore.add("&7");
+            companionLore.add(companion.getRarity().getDisplayName());
+            companionLore.add("&7");
+            companionLore.add("&eLevel: &f" + companion.getLevel());
+            companionLore.add("&eZone: &f" + companion.getSourceZone() + " (Lv." + companion.getZoneLevel() + ")");
+            companionLore.add("&eMultiplier: &a+" + String.format("%.2f", companion.getMoneyMultiplier()) + "x");
+            companionLore.add("&7");
+
+            if (isActive) {
+                companionLore.add("&a&l✔ ACTIVE");
+                companionLore.add("&7Click to deactivate");
+            } else {
+                companionLore.add("&7Click to activate");
+            }
+
+            companionLore.add("&7Shift+Click to select for fusion");
+            companionLore.add("&7");
+            companionLore.add("&8ID: " + companion.getCompanionId().toString().substring(0, 8));
+
+            // Get material based on companion type
+            CompanionManager.CompanionType type = plugin.getCompanionManager()
+                .getCompanionTypes().get(companion.getCompanionType());
+            Material mat = type != null ? type.iconMaterial : Material.EGG;
+
+            ItemStack companionItem = createItem(mat, companion.getDisplayName(), companionLore);
+
+            // Add glow effect if active
+            if (isActive) {
+                // Use unbreaking enchantment for glow effect (1.21+ compatible)
+                org.bukkit.enchantments.Enchantment unbreaking = org.bukkit.enchantments.Enchantment.getByKey(
+                    org.bukkit.NamespacedKey.minecraft("unbreaking")
+                );
+                if (unbreaking != null) {
+                    companionItem.addUnsafeEnchantment(unbreaking, 1);
+                }
+                ItemMeta meta = companionItem.getItemMeta();
+                if (meta != null) {
+                    meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ENCHANTS);
+                    companionItem.setItemMeta(meta);
+                }
+            }
+
+            inv.setItem(displaySlots[slotIndex++], companionItem);
+        }
+
+        // Empty slots display
+        for (int i = slotIndex; i < Math.min(displaySlots.length, edPlayer.getCompanionSlots()); i++) {
+            List<String> emptyLore = new ArrayList<>();
+            emptyLore.add("&7This slot is empty!");
+            emptyLore.add("&7");
+            emptyLore.add("&eHatch companion eggs to fill it!");
+
+            ItemStack emptySlot = createItem(Material.LIGHT_GRAY_STAINED_GLASS_PANE,
+                "&7Empty Slot", emptyLore);
+            inv.setItem(displaySlots[i], emptySlot);
+        }
+
+        player.openInventory(inv);
+        openGuis.put(player.getUniqueId(), "companions");
+
+        Logger.debug(player.getName() + " opened companions GUI");
+    }
+
+    /**
      * Create item with name and lore
      */
     public ItemStack createItem(Material material, String name, List<String> lore) {
