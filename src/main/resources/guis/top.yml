@@ -1,0 +1,66 @@
+# CelestialDungeons GUI. MiniMessage text, {placeholders} from the README and PlaceholderAPI %placeholders%.
+# Item keys: slot / slots (numbers or "0-8" ranges), material, amount, name, lore, custom-model-data, glow,
+#            skull-owner (PLAYER_HEAD only), action / actions.
+# Actions:   close, refresh, open:<gui file name>, top:<type>, player:<command>, console:<command>,
+#            rebirth, toggle-autorebirth, toggle-autofight, leave
+#
+# The top players of the selected board fill "entry-slots" in order.
+# Title and items: {type} {type_id} {position} (the viewer's rank).  Templates: {position} {name} {value} {type}
+title: "<dark_gray>Top » {type}"
+size: 54
+filler:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+entry-slots: [13, 21, 22, 23, 28, 29, 30, 31, 32, 33, 34]
+templates:
+  entry:
+    material: PLAYER_HEAD
+    name: "<yellow>#{position} <white>{name}"
+    lore:
+      - "{type}<dark_gray>: <white>{value}"
+  empty:
+    material: SKELETON_SKULL
+    name: "<yellow>#{position} <dark_gray>---"
+items:
+  you:
+    slot: 4
+    material: PLAYER_HEAD
+    skull-owner: true
+    name: "<white>Your rank: <yellow>#{position}"
+    lore:
+      - "<dark_gray>Boards refresh every few minutes."
+  kills:
+    slot: 46
+    material: IRON_SWORD
+    name: "<red><bold>Kills"
+    action: "top:kills"
+  level:
+    slot: 47
+    material: EXPERIENCE_BOTTLE
+    name: "<yellow><bold>Level"
+    action: "top:level"
+  rebirths:
+    slot: 48
+    material: NETHER_STAR
+    name: "<light_purple><bold>Rebirths"
+    action: "top:rebirths"
+  money:
+    slot: 50
+    material: GOLD_INGOT
+    name: "<green><bold>Money"
+    action: "top:money"
+  souls:
+    slot: 51
+    material: SOUL_LANTERN
+    name: "<aqua><bold>Souls"
+    action: "top:souls"
+  gems:
+    slot: 52
+    material: AMETHYST_SHARD
+    name: "<light_purple><bold>Gems"
+    action: "top:gems"
+  back:
+    slot: 49
+    material: ARROW
+    name: "<gray>Back"
+    action: "open:main"

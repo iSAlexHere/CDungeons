@@ -1,0 +1,65 @@
+# CelestialDungeons GUI. MiniMessage text, {placeholders} from the README and PlaceholderAPI %placeholders%.
+# Item keys: slot / slots (numbers or "0-8" ranges), material, amount, name, lore, custom-model-data, glow,
+#            skull-owner (PLAYER_HEAD only), action / actions.
+# Actions:   close, refresh, open:<gui file name>, top:<type>, player:<command>, console:<command>,
+#            rebirth, toggle-autorebirth, toggle-autofight, leave
+#
+# Enchants are placed in "enchant-slots" in the order of enchants.yml.
+# A template without "material" uses the enchant's icon.
+# Clicks: left = 1 level, right = 10 levels, shift = as many as affordable.
+# Template placeholders: {name} {description} {level} {max_level} {cost} {max_levels} {max_cost}
+#                        {chance} {next_chance} {value} {next_value} {required_level} {required_rebirths}
+title: "<dark_gray>Enchantments"
+size: 45
+filler:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+enchant-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34]
+templates:
+  enchant:
+    name: "{name} <dark_gray>[<white>{level}<gray>/<white>{max_level}<dark_gray>]"
+    lore:
+      - "{description}"
+      - ""
+      - "<gray>Proc chance: <white>{chance}% <dark_gray>➜ <green>{next_chance}%"
+      - "<gray>Power: <white>{value} <dark_gray>➜ <green>{next_value}"
+      - ""
+      - "<gray>Next level: {cost}"
+      - "<gray>You can afford: <white>{max_levels}</white> levels <dark_gray>({max_cost}<dark_gray>)"
+      - ""
+      - "<yellow>Left-click <gray>+1 <dark_gray>| <yellow>Right-click <gray>+10"
+      - "<yellow>Shift-click <gray>buy max"
+  maxed:
+    glow: true
+    name: "{name} <dark_gray>[<gold>MAX<dark_gray>]"
+    lore:
+      - "{description}"
+      - ""
+      - "<gray>Proc chance: <white>{chance}%"
+      - "<gray>Power: <white>{value}"
+      - ""
+      - "<gold>Maximum level reached"
+  locked:
+    material: GRAY_DYE
+    name: "{name} <dark_gray>(Locked)"
+    lore:
+      - "{description}"
+      - ""
+      - "<red>Requires level <yellow>{required_level}"
+      - "<red>and <light_purple>{required_rebirths}</light_purple> rebirths"
+items:
+  balance:
+    slot: 4
+    material: SUNFLOWER
+    name: "<yellow><bold>Your balance"
+    lore:
+      - "<gray>Money: {balance_money_display}"
+      - "<gray>Souls: {balance_souls_display}"
+      - "<gray>Gems: {balance_gems_display}"
+      - ""
+      - "<gray>Damage per hit: <red>{damage}"
+  back:
+    slot: 40
+    material: ARROW
+    name: "<gray>Back"
+    action: "open:main"

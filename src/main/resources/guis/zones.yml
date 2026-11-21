@@ -1,0 +1,68 @@
+# CelestialDungeons GUI. MiniMessage text, {placeholders} from the README and PlaceholderAPI %placeholders%.
+# Item keys: slot / slots (numbers or "0-8" ranges), material, amount, name, lore, custom-model-data, glow,
+#            skull-owner (PLAYER_HEAD only), action / actions.
+# Actions:   close, refresh, open:<gui file name>, top:<type>, player:<command>, console:<command>,
+#            rebirth, toggle-autorebirth, toggle-autofight, leave
+#
+# Zones are placed in "zone-slots" by their order. Each one uses the template of its state.
+# A template without "material" uses the zone's icon.
+# Template placeholders: {zone} {zone_id} {required_level} {required_rebirths} {cost} {mob_count} {boss} {zone_total_kills}
+title: "<dark_gray>Zones"
+size: 36
+filler:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+zone-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25]
+templates:
+  current:
+    glow: true
+    name: "{zone}"
+    lore:
+      - "<green>You are here"
+      - ""
+      - "<gray>Mob types: <white>{mob_count}"
+      - "<gray>Boss: {boss}"
+      - "<gray>Your kills: <white>{zone_total_kills}"
+      - ""
+      - "<yellow>Click to return to the spawn"
+  unlocked:
+    name: "{zone}"
+    lore:
+      - "<green>Unlocked"
+      - ""
+      - "<gray>Mob types: <white>{mob_count}"
+      - "<gray>Boss: {boss}"
+      - "<gray>Your kills: <white>{zone_total_kills}"
+      - ""
+      - "<yellow>Click to travel"
+  available:
+    name: "{zone}"
+    lore:
+      - "<yellow>Ready to unlock"
+      - ""
+      - "<gray>Cost: {cost}"
+      - "<gray>Boss: {boss}"
+      - ""
+      - "<yellow>Click to unlock and travel"
+  locked:
+    material: GRAY_DYE
+    name: "{zone} <dark_gray>(Locked)"
+    lore:
+      - "<red>Locked"
+      - ""
+      - "<gray>Required level: <yellow>{required_level}"
+      - "<gray>Required rebirths: <light_purple>{required_rebirths}"
+      - "<gray>Cost: {cost}"
+items:
+  leave:
+    slot: 30
+    material: OAK_DOOR
+    name: "<red>Leave the dungeon"
+    lore:
+      - "<gray>Return to the lobby."
+    action: "leave"
+  back:
+    slot: 32
+    material: ARROW
+    name: "<gray>Back"
+    action: "open:main"

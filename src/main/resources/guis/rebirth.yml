@@ -1,0 +1,59 @@
+# CelestialDungeons GUI. MiniMessage text, {placeholders} from the README and PlaceholderAPI %placeholders%.
+# Item keys: slot / slots (numbers or "0-8" ranges), material, amount, name, lore, custom-model-data, glow,
+#            skull-owner (PLAYER_HEAD only), action / actions.
+# Actions:   close, refresh, open:<gui file name>, top:<type>, player:<command>, console:<command>,
+#            rebirth, toggle-autorebirth, toggle-autofight, leave
+title: "<dark_gray>Rebirth"
+size: 27
+filler:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+items:
+  info:
+    slot: 11
+    material: BOOK
+    name: "<gold><bold>What is a rebirth?"
+    lore:
+      - "<gray>A rebirth resets your level, money,"
+      - "<gray>enchantments and zones in exchange"
+      - "<gray>for a permanent multiplier and"
+      - "<gray>rebirth points."
+      - ""
+      - "<gray>Current multipliers:"
+      - " <gray>Money: <green>x{rebirth_multiplier_money} <dark_gray>➜ <green>x{rebirth_next_multiplier_money}"
+      - " <gray>Souls: <aqua>x{rebirth_multiplier_souls} <dark_gray>➜ <aqua>x{rebirth_next_multiplier_souls}"
+      - " <gray>XP: <yellow>x{rebirth_multiplier_xp} <dark_gray>➜ <yellow>x{rebirth_next_multiplier_xp}"
+      - " <gray>Damage: <red>x{rebirth_multiplier_damage} <dark_gray>➜ <red>x{rebirth_next_multiplier_damage}"
+  rebirth:
+    slot: 13
+    material: NETHER_STAR
+    glow: true
+    name: "<light_purple><bold>Rebirth now"
+    lore:
+      - "<gray>Rebirths: <light_purple>{rebirths}"
+      - "<gray>Rebirth points: <white>{rebirth_points}"
+      - ""
+      - "<gray>Required level: <yellow>{rebirth_required_level} <dark_gray>(you: {level})"
+      - "<gray>Cost: {rebirth_cost}"
+      - "<gray>Points gained: <white>+{rebirth_next_points}"
+      - "<gray>Ready: {rebirth_ready}"
+      - ""
+      - "<yellow>Click to rebirth"
+    action: "rebirth"
+  auto:
+    slot: 15
+    material: REPEATER
+    name: "<aqua><bold>Auto-rebirth"
+    lore:
+      - "<gray>Rebirth automatically as soon as"
+      - "<gray>you meet the requirements."
+      - ""
+      - "<gray>Status: {autorebirth}"
+      - ""
+      - "<yellow>Click to toggle"
+    action: "toggle-autorebirth"
+  back:
+    slot: 22
+    material: ARROW
+    name: "<gray>Back"
+    action: "open:main"

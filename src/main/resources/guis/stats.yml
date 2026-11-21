@@ -1,0 +1,71 @@
+# CelestialDungeons GUI. MiniMessage text, {placeholders} from the README and PlaceholderAPI %placeholders%.
+# Item keys: slot / slots (numbers or "0-8" ranges), material, amount, name, lore, custom-model-data, glow,
+#            skull-owner (PLAYER_HEAD only), action / actions.
+# Actions:   close, refresh, open:<gui file name>, top:<type>, player:<command>, console:<command>,
+#            rebirth, toggle-autorebirth, toggle-autofight, leave
+#
+# Placeholders are read from the player being inspected (/stats <player>), who may be offline.
+title: "<dark_gray>Stats » {player}"
+size: 36
+filler:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+items:
+  head:
+    slot: 4
+    material: PLAYER_HEAD
+    skull-owner: true
+    name: "<gradient:#a78bfa:#38bdf8><bold>{player}"
+    lore:
+      - "<gray>Level <yellow>{level} <dark_gray>| <gray>Rebirth <light_purple>{rebirths}"
+  progress:
+    slot: 19
+    material: EXPERIENCE_BOTTLE
+    name: "<yellow><bold>Progress"
+    lore:
+      - "<gray>Level: <yellow>{level}<dark_gray>/<yellow>{max_level}"
+      - "<gray>XP: <white>{xp}<dark_gray>/<white>{xp_required} <dark_gray>({xp_percent}%)"
+      - "{xp_bar}"
+      - ""
+      - "<gray>Rebirths: <light_purple>{rebirths}"
+      - "<gray>Rebirth points: <white>{rebirth_points}"
+  currencies:
+    slot: 21
+    material: GOLD_INGOT
+    name: "<green><bold>Currencies"
+    lore:
+      - "<gray>Money: {balance_money_display}"
+      - "<gray>Souls: {balance_souls_display}"
+      - "<gray>Gems: {balance_gems_display}"
+  combat:
+    slot: 23
+    material: DIAMOND_SWORD
+    name: "<red><bold>Combat"
+    lore:
+      - "<gray>Kills: <white>{kills}"
+      - "<gray>Boss kills: <white>{boss_kills}"
+      - "<gray>Damage per hit: <red>{damage}"
+  multipliers:
+    slot: 25
+    material: BREWING_STAND
+    name: "<aqua><bold>Multipliers"
+    lore:
+      - "<gray>Money: <green>x{multiplier_money}"
+      - "<gray>Souls: <aqua>x{multiplier_souls}"
+      - "<gray>Gems: <light_purple>x{multiplier_gems}"
+      - "<gray>XP: <yellow>x{multiplier_xp}"
+      - "<gray>Damage: <red>x{multiplier_damage}"
+  ranks:
+    slot: 13
+    material: GOLD_BLOCK
+    name: "<gold><bold>Rankings"
+    lore:
+      - "<gray>Kills: <white>#{position_kills}"
+      - "<gray>Level: <white>#{position_level}"
+      - "<gray>Rebirths: <white>#{position_rebirths}"
+      - "<gray>Money: <white>#{position_money}"
+  close:
+    slot: 31
+    material: BARRIER
+    name: "<red>Close"
+    action: "close"

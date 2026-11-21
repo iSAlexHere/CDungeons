@@ -1,0 +1,336 @@
+# ============================================================================
+#  CelestialDungeons - zones
+#
+#  A zone only needs a SPAWN to be playable. Stand where players should arrive
+#  and run:   /dcadmin setspawn <zone>
+#  Without mob spawns, mobs appear in a ring around the zone spawn. For a real
+#  arena add points with /dcadmin addmobspawn <zone> (as many as you like).
+#
+#  Locations are "world,x,y,z,yaw,pitch". Numbers accept suffixes (2.5M).
+#
+#  Zone keys
+#    display-name      MiniMessage name
+#    icon              material shown in the zone menu
+#    order             position in menus (and "first zone" after a rebirth)
+#    required-level / required-rebirths / unlock-cost   one-time unlock rules
+#    radius            auto-leave when further than this from the spawn (0 = off)
+#    max-mobs          per-player mob cap for this zone (optional)
+#  Mob keys
+#    type              any living entity type (ZOMBIE, BLAZE, IRON_GOLEM...)
+#    health / damage   custom health (any size) / damage dealt to the player
+#    weight            spawn weight relative to the zone's other mobs
+#    xp / rewards      base rewards before multipliers; rewards: <currency>: amount
+#    scale, glowing, size (slimes), equipment: {hand, offhand, helmet, chestplate, leggings, boots}
+#  Boss keys (same as mobs, plus)
+#    every-kills       zone kills needed to summon the player's boss
+#    time-limit        seconds to kill it before it escapes (0 = unlimited)
+#    spawn             fixed location, set with /dcadmin setboss <zone>
+#
+#  Balance of the default zones: each zone has roughly 20x the health and 14x
+#  the money of the previous one, matching the default Sharpness curve, so a
+#  player arrives needing about 5-10 hits per mob.
+# ============================================================================
+
+zones:
+  crypt:
+    display-name: "<gray>Forgotten Crypt"
+    icon: MOSSY_COBBLESTONE
+    order: 1
+    required-level: 1
+    required-rebirths: 0
+    unlock-cost:
+      currency: money
+      amount: 0
+    radius: 0
+    spawn: ""
+    mob-spawns: []
+    mobs:
+      zombie:
+        type: ZOMBIE
+        name: "<green>Rotting Zombie"
+        health: 25
+        damage: 1
+        weight: 50
+        xp: 3
+        rewards:
+          money: 4
+          souls: 1
+      skeleton:
+        type: SKELETON
+        name: "<white>Crypt Archer"
+        health: 40
+        damage: 1
+        weight: 35
+        xp: 5
+        equipment:
+          hand: BOW
+        rewards:
+          money: 6
+          souls: 1
+      spider:
+        type: SPIDER
+        name: "<dark_red>Tomb Spider"
+        health: 70
+        damage: 2
+        weight: 15
+        xp: 8
+        rewards:
+          money: 10
+          souls: 2
+    boss:
+      type: ZOMBIE
+      name: "<dark_green><bold>Crypt Warden"
+      health: 2500
+      damage: 3
+      every-kills: 75
+      time-limit: 60
+      scale: 1.8
+      xp: 250
+      equipment:
+        helmet: IRON_HELMET
+        hand: IRON_AXE
+      rewards:
+        money: 600
+        souls: 40
+        gems: 5
+
+  grotto:
+    display-name: "<aqua>Sunken Grotto"
+    icon: PRISMARINE
+    order: 2
+    required-level: 10
+    required-rebirths: 0
+    unlock-cost:
+      currency: money
+      amount: 15K
+    radius: 0
+    spawn: ""
+    mob-spawns: []
+    mobs:
+      drowned:
+        type: DROWNED
+        name: "<dark_aqua>Drowned Sailor"
+        health: 450
+        damage: 2
+        weight: 50
+        xp: 28
+        rewards:
+          money: 45
+          souls: 3
+      bogged:
+        type: BOGGED
+        name: "<green>Bog Lurker"
+        health: 700
+        damage: 2
+        weight: 35
+        xp: 40
+        rewards:
+          money: 70
+          souls: 4
+      slime:
+        type: SLIME
+        name: "<green>Grotto Ooze"
+        health: 1100
+        damage: 3
+        weight: 15
+        size: 2
+        xp: 60
+        rewards:
+          money: 110
+          souls: 6
+    boss:
+      type: DROWNED
+      name: "<dark_aqua><bold>The Tide Caller"
+      health: 60K
+      damage: 5
+      every-kills: 100
+      time-limit: 75
+      scale: 2.0
+      xp: 4000
+      equipment:
+        hand: TRIDENT
+      rewards:
+        money: 12K
+        souls: 400
+        gems: 15
+
+  fortress:
+    display-name: "<gold>Scorched Fortress"
+    icon: NETHER_BRICKS
+    order: 3
+    required-level: 25
+    required-rebirths: 0
+    unlock-cost:
+      currency: money
+      amount: 750K
+    radius: 0
+    spawn: ""
+    mob-spawns: []
+    mobs:
+      blaze:
+        type: BLAZE
+        name: "<gold>Ember Blaze"
+        health: 9K
+        damage: 3
+        weight: 50
+        xp: 300
+        rewards:
+          money: 650
+          souls: 12
+      wither_skeleton:
+        type: WITHER_SKELETON
+        name: "<dark_gray>Charred Knight"
+        health: 14K
+        damage: 4
+        weight: 35
+        xp: 450
+        equipment:
+          hand: STONE_SWORD
+        rewards:
+          money: 1K
+          souls: 18
+      magma_cube:
+        type: MAGMA_CUBE
+        name: "<red>Magma Core"
+        health: 22K
+        damage: 5
+        weight: 15
+        size: 3
+        xp: 650
+        rewards:
+          money: 1.6K
+          souls: 28
+    boss:
+      type: WITHER_SKELETON
+      name: "<red><bold>Infernal Tyrant"
+      health: 1.5M
+      damage: 8
+      every-kills: 125
+      time-limit: 90
+      scale: 2.0
+      xp: 50K
+      equipment:
+        hand: NETHERITE_SWORD
+        helmet: GOLDEN_HELMET
+      rewards:
+        money: 250K
+        souls: 4K
+        gems: 40
+
+  citadel:
+    display-name: "<white>Frozen Citadel"
+    icon: PACKED_ICE
+    order: 4
+    required-level: 45
+    required-rebirths: 0
+    unlock-cost:
+      currency: money
+      amount: 40M
+    radius: 0
+    spawn: ""
+    mob-spawns: []
+    mobs:
+      stray:
+        type: STRAY
+        name: "<aqua>Frostbitten Stray"
+        health: 200K
+        damage: 5
+        weight: 50
+        xp: 3.5K
+        equipment:
+          hand: BOW
+        rewards:
+          money: 9K
+          souls: 60
+      polar_bear:
+        type: POLAR_BEAR
+        name: "<white>Glacier Bear"
+        health: 320K
+        damage: 6
+        weight: 35
+        xp: 5K
+        rewards:
+          money: 14K
+          souls: 90
+      vindicator:
+        type: VINDICATOR
+        name: "<blue>Citadel Guard"
+        health: 500K
+        damage: 7
+        weight: 15
+        xp: 8K
+        equipment:
+          hand: IRON_AXE
+        rewards:
+          money: 22K
+          souls: 140
+    boss:
+      type: IRON_GOLEM
+      name: "<aqua><bold>Frost Monarch"
+      health: 40M
+      damage: 12
+      every-kills: 150
+      time-limit: 120
+      scale: 1.6
+      xp: 700K
+      rewards:
+        money: 4M
+        souls: 30K
+        gems: 100
+
+  sanctum:
+    display-name: "<dark_purple>Void Sanctum"
+    icon: END_STONE_BRICKS
+    order: 5
+    required-level: 70
+    required-rebirths: 0
+    unlock-cost:
+      currency: money
+      amount: 2.5B
+    radius: 0
+    spawn: ""
+    mob-spawns: []
+    mobs:
+      endermite:
+        type: ENDERMITE
+        name: "<light_purple>Rift Mite"
+        health: 3M
+        damage: 7
+        weight: 35
+        xp: 30K
+        rewards:
+          money: 90K
+          souls: 250
+      enderman:
+        type: ENDERMAN
+        name: "<dark_purple>Void Stalker"
+        health: 5M
+        damage: 9
+        weight: 50
+        xp: 45K
+        rewards:
+          money: 140K
+          souls: 400
+      evoker:
+        type: EVOKER
+        name: "<dark_purple>Null Priest"
+        health: 8M
+        damage: 10
+        weight: 15
+        xp: 70K
+        rewards:
+          money: 220K
+          souls: 650
+    boss:
+      type: WARDEN
+      name: "<dark_purple><bold>The Unmaker"
+      health: 1.2B
+      damage: 16
+      every-kills: 200
+      time-limit: 150
+      scale: 1.3
+      xp: 8M
+      rewards:
+        money: 80M
+        souls: 250K
+        gems: 300

@@ -1,251 +1,225 @@
-# CelestialDungeons Configuration File
-# https://github.com/celestial/celestialdungeons
+# ============================================================================
+#  CelestialDungeons - main configuration
+#  All text uses MiniMessage: https://docs.advntr.dev/minimessage/format.html
+#  Apply changes with /dcadmin reload (storage settings need a restart).
+#
+#  Formulas support + - * / % ^ ( ) and min, max, floor, ceil, round, sqrt,
+#  abs, log, log10, pow.
+#  Big numbers may be written with a suffix anywhere a number is expected: 2.5M
+# ============================================================================
 
-# General Settings
-general:
-  # Enable debug mode for detailed logging
-  debug: false
-
-  # Plugin language (for future multi-language support)
-  language: "en"
-
-  # Auto-save interval in seconds
-  auto-save-interval: 300
-
-# Database Configuration
-database:
-  # Storage method: h2, mysql, sqlite
-  method: "h2"
-
-  # H2 Database settings
-  h2:
-    file: "celestialdungeons_data"
-
-  # MySQL settings (if method is mysql)
+storage:
+  # sqlite (file in this folder) or mysql
+  type: sqlite
+  sqlite-file: data.db
+  table-prefix: cd_
+  # Dirty profiles are also saved on quit and on shutdown.
+  autosave-seconds: 300
   mysql:
-    host: "localhost"
+    host: localhost
     port: 3306
-    database: "celestialdungeons"
-    username: "root"
-    password: "password"
+    database: dungeons
+    username: root
+    password: ""
+    pool-size: 4
+    properties: "?useSSL=false&characterEncoding=utf8"
 
-  # Save interval in seconds
-  save-interval: 60
+number-format:
+  decimals: 2
+  # Suffix for 10^3, 10^6, 10^9... Larger values fall back to scientific notation.
+  suffixes: [K, M, B, T, Qa, Qi, Sx, Sp, Oc, No, Dc, UDc, DDc, TDc, QaDc, QiDc, SxDc, SpDc, OcDc, NoDc, Vg]
 
-# Zone/Dungeon System
-zones:
-  # Allow players to join multiple zones
-  allow-multiple-sessions: false
+# money, souls and gems are required by the default configs. Add more freely:
+# a new id can immediately be used in mob rewards, enchant costs, boosters,
+# leaderboards (/dtop <id>) and placeholders ({balance_<id>}).
+currencies:
+  money:
+    display-name: "<green>Money"
+    format: "<green>${amount}"
+    starting-balance: 0
+  souls:
+    display-name: "<aqua>Souls"
+    format: "<aqua>{amount} ☠"
+    starting-balance: 0
+  gems:
+    display-name: "<light_purple>Gems"
+    format: "<light_purple>{amount} ◆"
+    starting-balance: 0
 
-  # Teleport player to zone spawn on join
-  teleport-on-join: true
+# Where /dungeon leave sends players. Set in game with /dcadmin setlobby.
+lobby: ""
 
-  # Return player to original location on leave
-  teleport-back-on-leave: true
+dungeon:
+  # Put players back into the zone they were in when they logged out.
+  rejoin-last-zone: true
+  disable-hunger: true
 
-  # Max concurrent sessions per zone
-  max-sessions-per-zone: 10
+mobs:
+  # Default cap of simultaneous mobs per player (a zone can override it with max-mobs).
+  max-per-player: 8
+  # Delay between a kill and the replacement mob (20 ticks = 1 second).
+  respawn-delay-ticks: 30
+  # Random horizontal offset around a mob spawn point, in blocks.
+  spawn-spread: 1.5
+  silent: true
+  death-animation: true
+  look-at-player: true
+  # Mobs have no vanilla AI. Mobs with damage > 0 hit the player when this close.
+  # Set a mob's damage to 0 in dungeons.yml for a purely passive target.
+  attack-range: 3.0
+  attack-interval-ticks: 30
+  # How many of the mobs in range may hit the player per attack interval.
+  max-attackers: 1
+  # {name} {health} {max} {percent} {bar} {time}
+  name-format: "{name} <dark_gray>» <red>{health}<gray>/<red>{max} <dark_red>❤"
+  boss-name-format: "<dark_red>☠ {name} <dark_gray>» <red>{health} <dark_red>❤ <dark_gray>(<yellow>{time}<dark_gray>)"
 
-  # Auto-start zone when player joins
-  auto-start: true
-
-# Combat System
 combat:
-  # Enable custom damage calculation
-  custom-damage: true
+  # Damage of a hit before multipliers (Sharpness, rebirth, boosters...).
+  base-damage: 5.0
+  # Only hits with the dungeon sword in hand count.
+  require-sword: true
+  # Minimum time between two manual hits (anti auto-clicker). 50 = max 20 hits per second.
+  min-hit-interval-ms: 50
+  # Health (half hearts) restored on every kill, so an active fighter out-heals the mobs. 0 = off.
+  heal-on-kill: 1.0
 
-  # Damage formula: base * (1 + level * multiplier)
-  damage-multiplier: 0.1
+sword:
+  material: DIAMOND_SWORD
+  custom-model-data: 0
+  glow: true
+  # Preferred hotbar slot (0-8) when the sword is first given.
+  slot: 0
+  give-on-join: true
+  # true = the sword cannot be moved at all. false = it can be rearranged inside the
+  # player's own inventory but never dropped, put in containers or moved to the offhand.
+  lock-slot: false
+  name: "<gradient:#a78bfa:#38bdf8><bold>{player}'s Celestial Blade"
+  lore:
+    - "<dark_gray>Soulbound"
+    - ""
+    - "<gray>Damage per hit: <red>{damage}"
+    - "<gray>Level: <yellow>{level} <dark_gray>| <gray>Rebirths: <light_purple>{rebirths}"
+    - ""
+    - "<gray>Enchantments:"
+    - "{enchants}"
+    - ""
+    - "<dark_gray>Upgrade with <white>/enchants"
+  # {name} {level} {max}
+  enchant-line: " <dark_gray>▪ {name} <white>{level}"
+  no-enchants-line: " <dark_gray>▪ None yet"
 
-  # Enable auto-hit system
-  auto-hit:
-    enabled: true
-    interval-ticks: 20  # 1 second
-    max-distance: 10.0
+levels:
+  max-level: 1000
+  # XP needed to go from {level} to the next one.
+  xp-formula: "40 * level ^ 1.8"
+  # Console commands. Placeholders: {player} {level}
+  rewards:
+    # Run on every level-up.
+    every: []
+    # Run every N levels.
+    interval:
+      10:
+        - "dcadmin give {player} gems 10"
+    # Run when exactly this level is reached.
+    exact:
+      50:
+        - "dcadmin booster give {player} money 2 30m"
 
-  # Critical hit chance (0.0 - 1.0)
-  critical-chance: 0.15
-
-  # Critical hit damage multiplier
-  critical-multiplier: 1.5
-
-# Leveling System
-leveling:
-  # Starting level
-  starting-level: 1
-
-  # Max level
-  max-level: 100
-
-  # XP formula: level^2 * base-xp
-  base-xp-per-level: 100
-
-  # XP multiplier
-  xp-multiplier: 1.5
-
-  # Broadcast level up messages
-  broadcast-levelup: true
-
-# Currency System (Dungeons Wiki Compatible)
-currency:
-  # Main currencies for dungeons gamemode
-  currencies:
-    money:
-      display-name: "&6Money"
-      starting-amount: 100
-      # Money multiplier from zones
-      zone-multiplier: 1.0
-    souls:
-      display-name: "&bSouls"
-      starting-amount: 0
-      # Souls are used for enchant upgrades (soul tier)
-      drop-chance: 1.0
-      base-amount: 1
-    essence:
-      display-name: "&dEssence"
-      starting-amount: 0
-      # Essence is used for enchant upgrades (essence tier)
-      drop-chance: 0.5
-      base-amount: 1
-
-  # Rarity multipliers for mob drops
-  rarity-multipliers:
-    common: 1.0
-    rare: 2.0
-    epic: 3.5
-    legendary: 5.0
-
-# Enchantment System
-enchantments:
-  # Enable custom enchantments
-  enabled: true
-
-  # Max enchantment level
-  max-level: 10
-
-  # Chance calculation: base-chance + (level * chance-per-level)
-  chance-per-level: 0.05
-
-# Booster System
-boosters:
-  # Enable boosters
-  enabled: true
-
-  # Stack multiple boosters of same type
-  allow-stacking: false
-
-  # Available booster types
-  types:
-    - xp
-    - damage
-    - currency
-    - drop_rate
-
-# GUI Settings
-gui:
-  # Update interval in ticks
-  update-interval: 20
-
-  # Animated titles
-  animated-titles: true
-
-# Performance Settings
-performance:
-  # Max mobs per zone
-  max-mobs-per-zone: 50
-
-  # Mob spawn interval in ticks
-  mob-spawn-interval: 100
-
-  # Entity cleanup interval in ticks
-  entity-cleanup-interval: 6000
-
-# Integration Settings
-integrations:
-  # PlaceholderAPI integration
-  placeholderapi: true
-
-  # Vault integration (future)
-  vault: false
-
-# Sword Leveling System (Tool EXP)
-sword-leveling:
-  # Enable sword leveling
-  enabled: true
-
-  # Starting sword level
-  starting-level: 1
-
-  # Max sword level
-  max-level: 100
-
-  # Tool EXP per swing
-  exp-per-swing: 1
-
-  # Tool EXP per kill
-  exp-per-kill: 5
-
-  # EXP formula: level^2 * base-exp
-  base-exp-per-level: 100
-  exp-multiplier: 1.5
-
-  # Sword booster (increases exp gain)
-  sword-booster:
-    base-multiplier: 1.0
-    max-multiplier: 10.0
-
-  # Show level up messages
-  show-levelup: true
-
-  # Show EXP in sword lore
-  show-exp-in-lore: true
-
-# Rebirth System
 rebirth:
-  # Enable rebirth system
   enabled: true
-
-  # Starting rebirths
-  starting-rebirths: 0
-
-  # Max rebirths (0 = unlimited)
-  max-rebirths: 0
-
-  # Money requirement formula: base * (rebirths^exponent)
-  money-requirement:
-    base: 10000
-    exponent: 1.5
-
-  # What gets reset on rebirth
+  max: 1000
+  # Formulas use {rebirths} = the player's current rebirth count.
+  required-level: "min(1000, 80 + 5 * rebirths)"
+  cost:
+    currency: money
+    amount: "0"
+  # Rebirth points awarded per rebirth (a stat for addons/perk shops, exposed by the API).
+  points: "1 + floor(rebirths / 10)"
   reset:
-    money: true
-    sword-skin: true
-    stage: true
-    sword-level: false
-    enchants: false
+    level: true
+    # Currencies set back to their starting balance.
+    currencies: [money]
+    enchants: true
+    # Enchant ids that survive a rebirth.
+    keep-enchants: [speed]
+    # Re-lock zones (the player is moved to the first free zone).
+    zones: true
+  # Permanent multipliers. Types: damage, xp or any currency id.
+  multipliers:
+    money: "1 + 0.5 * rebirths"
+    souls: "1 + 0.25 * rebirths"
+    xp: "1 + 0.25 * rebirths"
+    damage: "1 + 0.5 * rebirths"
+  # Console commands. Placeholders: {player} {rebirths}
+  commands: []
 
-  # Rebirth upgrades (using rebirth points)
-  upgrades:
-    souls:
-      # Souls multiplier per level
-      base-multiplier: 0.1
-      max-level: 100
-      cost-per-level: 1
-    essence:
-      # Essence multiplier per level
-      base-multiplier: 0.1
-      max-level: 100
-      cost-per-level: 1
-    enchant:
-      # Enchant proc multiplier per level
-      base-multiplier: 0.05
-      max-level: 100
-      cost-per-level: 1
-    damage:
-      # Damage multiplier per level
-      base-multiplier: 0.1
-      max-level: 100
-      cost-per-level: 1
+boosters:
+  # true: active boosters of the same type add up (x2 + x1.5 = x2.5).
+  # false: only the strongest one counts.
+  # Giving a booster identical to an active one always extends its time instead.
+  stackable: true
+  # true: personal boosters only tick while their owner is online.
+  personal-pause-offline: true
 
-  # Money multiplier gained per rebirth
-  money-multiplier-per-rebirth: 0.25
+multipliers:
+  # How the sources (enchants, rebirth, boosters, permissions, addons) are combined:
+  # MULTIPLICATIVE: x2 and x3 = x6.   ADDITIVE: x2 and x3 = x4.
+  mode: MULTIPLICATIVE
+
+autofight:
+  # Used when the player has no dungeons.autofight.speed.<ticks> / .range.<blocks> permission.
+  default-interval-ticks: 20
+  default-range: 5.0
+  # Hard limits, whatever the permissions say.
+  min-interval-ticks: 2
+  max-range: 32.0
+
+action-bar:
+  enabled: true
+  # Rewards keep adding up on one line until the player stops killing for this long.
+  combine-window-ms: 2500
+  separator: " <dark_gray>| "
+  xp-format: "<aqua>+{amount} XP"
+
+scoreboard:
+  enabled: true
+  only-in-dungeon: false
+  update-ticks: 20
+  title: "<gradient:#a78bfa:#38bdf8><bold>CELESTIAL</bold></gradient>"
+  # Up to 15 lines. Internal {placeholders} (see README) and PlaceholderAPI %placeholders% work.
+  lines:
+    - "<dark_gray><st>                      </st>"
+    - "<white>{player}"
+    - " <gray>Level: <yellow>{level} <dark_gray>({xp_percent}%)"
+    - " <gray>Rebirths: <light_purple>{rebirths}"
+    - ""
+    - " <gray>Money: {balance_money_display}"
+    - " <gray>Souls: {balance_souls_display}"
+    - " <gray>Gems: {balance_gems_display}"
+    - ""
+    - " <gray>Zone: {zone_name}"
+    - " <gray>Boss: <red>{boss_progress}<dark_gray>/<red>{boss_required}"
+    - " <gray>Kills: <white>{kills}"
+    - "<dark_gray><st>                      </st> "
+
+leaderboards:
+  refresh-seconds: 300
+  # Entries cached per board.
+  size: 100
+  # Board shown by /dtop without arguments.
+  default-type: kills
+
+# "sound.key,volume,pitch" using Minecraft sound keys. Leave empty to disable.
+sounds:
+  hit: ""
+  critical: "entity.player.attack.crit,0.6,1.2"
+  kill: "entity.experience_orb.pickup,0.4,1.4"
+  boss-spawn: "entity.wither.spawn,0.6,1.2"
+  boss-kill: "ui.toast.challenge_complete,0.8,1.0"
+  level-up: "entity.player.levelup,0.8,1.2"
+  rebirth: "ui.toast.challenge_complete,1.0,0.8"
+  enchant-upgrade: "block.enchantment_table.use,0.7,1.3"
+  booster: "block.beacon.activate,0.8,1.4"
+  enter: "entity.enderman.teleport,0.6,1.2"
+  error: "entity.villager.no,0.7,1.0"

@@ -1,0 +1,55 @@
+# CelestialDungeons GUI. MiniMessage text, {placeholders} from the README and PlaceholderAPI %placeholders%.
+# Item keys: slot / slots (numbers or "0-8" ranges), material, amount, name, lore, custom-model-data, glow,
+#            skull-owner (PLAYER_HEAD only), action / actions.
+# Actions:   close, refresh, open:<gui file name>, top:<type>, player:<command>, console:<command>,
+#            rebirth, toggle-autorebirth, toggle-autofight, leave
+#
+# Active boosters fill "booster-slots": personal ones first, then global ones. Clicking refreshes the timers.
+# Template placeholders: {multiplier} {target} {time} {source}
+title: "<dark_gray>Active Boosters"
+size: 36
+filler:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+booster-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25]
+templates:
+  personal:
+    material: POTION
+    name: "<green><bold>x{multiplier} <reset>{target}"
+    lore:
+      - "<gray>Type: <white>Personal"
+      - "<gray>Time left: <yellow>{time}"
+      - ""
+      - "<dark_gray>Click to refresh"
+  global:
+    material: BEACON
+    glow: true
+    name: "<gold><bold>x{multiplier} <reset>{target}"
+    lore:
+      - "<gray>Type: <gold>Global"
+      - "<gray>Time left: <yellow>{time}"
+      - "<gray>Started by: <white>{source}"
+      - ""
+      - "<dark_gray>Click to refresh"
+  empty:
+    slot: 13
+    material: GLASS_BOTTLE
+    name: "<gray>No active boosters"
+items:
+  totals:
+    slot: 4
+    material: BREWING_STAND
+    name: "<yellow><bold>Total multipliers"
+    lore:
+      - "<dark_gray>Enchants, rebirths, boosters and ranks combined"
+      - ""
+      - "<gray>Money: <green>x{multiplier_money}"
+      - "<gray>Souls: <aqua>x{multiplier_souls}"
+      - "<gray>Gems: <light_purple>x{multiplier_gems}"
+      - "<gray>XP: <yellow>x{multiplier_xp}"
+      - "<gray>Damage: <red>x{multiplier_damage}"
+  back:
+    slot: 31
+    material: ARROW
+    name: "<gray>Back"
+    action: "open:main"

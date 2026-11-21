@@ -1,194 +1,130 @@
-# CelestialDungeons Messages File
-# Color codes: &0-&9, &a-&f, &l (bold), &m (strikethrough), &n (underline), &o (italic)
+# CelestialDungeons messages - MiniMessage format.
+# Set a message to "" to disable it. {prefix} is replaced with the prefix below.
 
-# General Messages
-prefix: "&8[&6CelestialDungeons&8]&r"
-no-permission: "&cYou don't have permission to do that!"
-player-only: "&cThis command can only be used by players!"
-reload-success: "&aConfiguration reloaded successfully!"
-debug-enabled: "&aDebug mode enabled!"
-debug-disabled: "&cDebug mode disabled!"
+prefix: "<gradient:#a78bfa:#38bdf8><bold>Dungeons</bold></gradient> <dark_gray>»<reset> "
 
-# Zone Messages
-zones:
-  join-success: "&aYou joined zone: &e{zone}"
-  leave-success: "&aYou left the zone!"
-  already-in-zone: "&cYou are already in a zone! Leave first with /zones leave"
-  not-in-zone: "&cYou are not in any zone!"
-  zone-not-found: "&cZone '{zone}' not found!"
-  zone-full: "&cThis zone is full! Try again later."
-  stage-complete: "&aStage {stage} completed! Moving to next stage..."
-  zone-complete: "&6&lCongratulations! You completed the zone!"
-  teleporting: "&eTeleporting to zone..."
+words:
+  "yes": "<green>Yes"
+  "no": "<red>No"
+  enabled: "<green>Enabled"
+  disabled: "<red>Disabled"
+  free: "<green>Free"
+  none: "<gray>None"
+  no-zone: "<gray>None"
+  unranked: "-"
+  empty-rank: "---"
 
-  # Zone list format
-  list-header: "&6&m          &r &e&lAvailable Zones &6&m          "
-  list-entry: "&8• &e{zone} &7- &f{description}"
-  list-footer: "&7Use /zones join <zone> to enter"
+general:
+  no-permission: "{prefix}<red>You don't have permission to do that."
+  players-only: "{prefix}<red>Only players can use this command."
+  unknown-player: "{prefix}<red>Player <white>{player}</white> has never played here."
+  invalid-number: "{prefix}<red><white>{input}</white> is not a valid number."
+  data-not-loaded: "{prefix}<red>Your data is still loading, try again in a moment."
+  data-load-failed: "<red>Your dungeon data could not be loaded.\n<gray>Please reconnect in a few seconds."
 
-  # Zone info
-  info-header: "&6&m          &r &e&lZone Info &6&m          "
-  info-name: "&eZone: &f{zone}"
-  info-description: "&eDescription: &f{description}"
-  info-stages: "&eStages: &f{stages}"
-  info-difficulty: "&eDifficulty: &f{difficulty}"
-  info-rewards: "&eRewards: &f{rewards}"
+dungeon:
+  entered: "{prefix}<gray>You entered {zone}<gray>."
+  left: "{prefix}<gray>You left the dungeon."
+  left-area: "{prefix}<gray>You left {zone}<gray>. Your mobs were removed."
+  not-inside: "{prefix}<red>You are not inside a zone."
+  unknown: "{prefix}<red>Zone <white>{zone}</white> does not exist."
+  not-ready: "{prefix}<red>{zone} <red>is not set up yet. <gray>(an admin must run <white>/dcadmin setspawn</white>)"
+  locked: "{prefix}<red>{zone} <red>requires level <yellow>{level}</yellow> and <light_purple>{rebirths}</light_purple> rebirths."
+  cannot-afford: "{prefix}<red>You need {cost} <red>to unlock {zone}<red>."
+  unlocked: "{prefix}<green>You unlocked {zone} <green>for {cost}<green>!"
+  teleport-failed: "{prefix}<red>The teleport was cancelled."
+  closed: "{prefix}<red>This zone was closed by an admin."
 
-# Combat Messages
 combat:
-  mob-hit: "&cYou hit {mob} for &e{damage} &cdamage!"
-  mob-killed: "&aYou killed {mob}!"
-  mob-critical: "&6&lCRITICAL HIT! &e{damage} damage!"
-  auto-hit-started: "&aAuto-hit enabled for {mob}"
-  auto-hit-stopped: "&cAuto-hit disabled"
-  out-of-range: "&cTarget is out of range!"
+  need-sword: "<red>Hold your dungeon sword to fight!"
 
-# Leveling Messages
-leveling:
-  level-up: "&6&lLEVEL UP! &eYou are now level {level}!"
-  xp-gained: "&a+{xp} XP"
-  max-level: "&eYou are already at max level!"
+boss:
+  spawned: "{prefix}<dark_red><bold>BOSS!</bold> {boss} <gray>has appeared. You have <yellow>{time}</yellow> to defeat it!"
+  killed: "{prefix}<green>You defeated {boss}<green>!"
+  escaped: "{prefix}<red>{boss} <red>escaped... Keep killing to summon it again."
+  bar: "{boss} <dark_gray>» <red>{health}<gray>/<red>{max} <dark_gray>| <yellow>{time}"
 
-  # Actionbar format
-  xp-bar: "&e{current_xp}&7/&6{required_xp} XP &8| &aLevel {level}"
+level:
+  up: "{prefix}<yellow><bold>LEVEL UP!</bold> <gray>You are now level <yellow>{level}<gray>."
 
-# Sword Leveling Messages
-sword-leveling:
-  level-up: "&6&l⚔ SWORD LEVEL UP! &eYour sword is now level {level}!"
-  exp-gained: "&a+{exp} Sword EXP"
-  swing-exp: "&7+{exp} EXP"
-  kill-exp: "&a+{exp} Sword EXP &7(Kill)"
+enchant:
+  upgraded: "{prefix}{enchant} <gray>is now level <white>{level}</white> <dark_gray>(+{amount}) <gray>for {cost}<gray>."
+  cannot-afford: "{prefix}<red>You need {cost} <red>to upgrade {enchant}<red>."
+  maxed: "{prefix}{enchant} <red>is already at its maximum level."
+  locked: "{prefix}{enchant} <red>requires level <yellow>{level}</yellow> and <light_purple>{rebirths}</light_purple> rebirths."
 
-  # Progress display
-  progress-bar: "&7[{bar}&7] &e{current}&7/&6{required} &7({percent}%)"
-
-  # Stats display
-  stats-header: "&6&m          &r &e&lSword Stats &6&m          "
-  stats-level: "&eSword Level: &f{level}"
-  stats-exp: "&eExperience: &f{current}/{required}"
-  stats-swings: "&eTotal Swings: &f{swings}"
-  stats-progress: "&eProgress: {bar} &7{percent}%"
-
-# Rebirth Messages
 rebirth:
-  # Rebirth success/failure
-  success: "&6&l✦ REBIRTH! &eYou are now on rebirth {rebirths}!"
-  not-enough-money: "&cYou need &6{required} Money &cto rebirth! You have: &6{current}"
+  success: "{prefix}<light_purple><bold>REBIRTH!</bold> <gray>You are now rebirth <light_purple>{rebirths}</light_purple>. <gray>+<white>{points}</white> rebirth points, money multiplier <green>x{multiplier}<gray>."
+  level-required: "{prefix}<red>You need level <yellow>{level}</yellow> to rebirth <gray>(you are level {current})<red>."
+  cannot-afford: "{prefix}<red>You need {cost} <red>to rebirth."
+  maxed: "{prefix}<red>You reached the maximum number of rebirths."
+  disabled: "{prefix}<red>Rebirths are disabled."
+  auto-enabled: "{prefix}<gray>Auto-rebirth <green>enabled<gray>."
+  auto-disabled: "{prefix}<gray>Auto-rebirth <red>disabled<gray>."
+  usage: "{prefix}<gray>Usage: <white>/rebirth [confirm|auto]"
 
-  # Rebirth info
-  info: |-
-    &6&m          &r &e&lRebirth Info &6&m
-    &eRebirths: &f{rebirths}
-    &eRebirth Points: &f{points}
-    &7
-    &eMoney: &f{money} &7/ &6{required}
-    &7
-    &6&lMultipliers:
-    &eBase Money: &f{money_mult}
-    &7
-    &6&lUpgrades:
-    &bSouls &7(Lv. {souls_level}&7): &f{souls_mult} &7multiplier
-    &dEssence &7(Lv. {essence_level}&7): &f{essence_mult} &7multiplier
-    &5Enchant &7(Lv. {enchant_level}&7): &f{enchant_mult} &7multiplier
-    &cDamage &7(Lv. {damage_level}&7): &f{damage_mult} &7multiplier
+booster:
+  received: "{prefix}<green>You received a <white>x{multiplier}</white> {target} <green>booster for <white>{time}</white>!"
+  expired: "{prefix}<gray>Your <white>x{multiplier}</white> {target} <gray>booster has expired."
+  global-started: "{prefix}<green>A global <white>x{multiplier}</white> {target} <green>booster is active for <white>{time}</white>!"
+  global-expired: "{prefix}<gray>The global <white>x{multiplier}</white> {target} <gray>booster has expired."
+  target-all: "<gold>Everything"
+  target-xp: "<aqua>XP"
+  target-damage: "<red>Damage"
 
-  # Rebirth upgrades
-  upgrade-success: "&aUpgraded {upgrade} to level {level}!"
-  not-enough-points: "&cYou need &e{cost} Rebirth Points &cto upgrade {upgrade}! You have: &e{points}"
-  max-upgrade-level: "&cThis upgrade is already at max level!"
+autofight:
+  enabled: "{prefix}<gray>Autofight <green>enabled</green> <dark_gray>(every {interval} ticks, {range} blocks)"
+  disabled: "{prefix}<gray>Autofight <red>disabled<gray>."
 
-  # Upgrade names
-  upgrade-souls: "&bSouls Multiplier"
-  upgrade-essence: "&dEssence Multiplier"
-  upgrade-enchant: "&5Enchant Multiplier"
-  upgrade-damage: "&cDamage Multiplier"
+top:
+  header: "{prefix}<gray>Top 10 <dark_gray>- {type}"
+  line: " <yellow>#{position} <white>{player} <dark_gray>- <green>{value}"
+  empty: " <gray>No data yet."
+  unknown-type: "{prefix}<red>Unknown leaderboard. <gray>Types: <white>{types}"
+  type-kills: "<red>Kills"
+  type-level: "<yellow>Level"
+  type-rebirths: "<light_purple>Rebirths"
 
-# Currency Messages
-currency:
-  received: "&a+{amount} {currency}"
-  removed: "&c-{amount} {currency}"
-  not-enough: "&cYou don't have enough {currency}!"
-  balance: "&eYour {currency}: &f{amount}"
-
-  # Currency names
-  money: "&6Money"
-  souls: "&bSouls"
-  essence: "&dEssence"
-  coins: "&6Coins"
-  gems: "&bGems"
-  tokens: "&dTokens"
-
-# Enchantment Messages
-enchantments:
-  activated: "&d&l✦ &5{enchant} &dactivated!"
-  level-up: "&dEnchantment {enchant} leveled up to &5{level}&d!"
-  max-level: "&eThis enchantment is already at max level!"
-  not-found: "&cEnchantment '{enchant}' not found!"
-
-# Booster Messages
-boosters:
-  activated: "&aBooster &e{booster} &aactivated for &e{duration}!"
-  expired: "&cBooster &e{booster} &chas expired!"
-  already-active: "&cYou already have this booster active!"
-  list-header: "&6&m          &r &e&lActive Boosters &6&m          "
-  list-entry: "&8• &e{booster} &7- &f{multiplier}x &7(&a{time_left}&7)"
-  list-empty: "&7You have no active boosters"
-
-  # Booster types
-  xp: "XP Booster"
-  damage: "Damage Booster"
-  currency: "Currency Booster"
-  drop_rate: "Drop Rate Booster"
-
-# Crystal Messages
-crystals:
-  received: "&aYou received &d{crystal}&a!"
-  used: "&dYou used {crystal}&a!"
-  not-enough: "&cYou don't have any {crystal}!"
-
-# GUI Messages
-gui:
-  loading: "&eLoading..."
-  click-to-select: "&eClick to select"
-  locked: "&cLocked!"
-  unlocked: "&aUnlocked!"
-
-# Error Messages
-errors:
-  invalid-number: "&cInvalid number: {input}"
-  invalid-player: "&cPlayer '{player}' not found!"
-  command-error: "&cAn error occurred while executing the command!"
-  database-error: "&cDatabase error! Contact an administrator."
-  loading-error: "&cFailed to load data! Check console for details."
-
-# Help Messages
-help:
-  header: "&6&m          &r &e&lCelestialDungeons Help &6&m          "
-  footer: "&7Use /celestialdungeons <command> for more info"
-
-  # Command list
-  celestialdungeons: "&e/celestialdungeons reload &7- Reload configuration"
-  celestialdungeons-debug: "&e/celestialdungeons debug &7- Toggle debug mode"
-  zones-join: "&e/zones join <zone> &7- Join a zone"
-  zones-leave: "&e/zones leave &7- Leave current zone"
-  zones-list: "&e/zones list &7- List all zones"
-  zones-info: "&e/zones info <zone> &7- Show zone info"
-  boosters-list: "&e/boosters list &7- List active boosters"
-  boosters-give: "&e/boosters give <player> <type> <duration> &7- Give booster"
-  crystals-give: "&e/crystals give <player> <type> <amount> &7- Give crystals"
-
-# Boss Bar Messages
-bossbar:
-  mob-health: "&c{mob} &7- &c{health}&7/&c{max_health} HP"
-  zone-progress: "&eZone Progress: &a{progress}%"
-
-# Action Bar Messages
-actionbar:
-  in-combat: "&cIn Combat &7- &e{mob} &7(&c{health} HP&7)"
-  zone-info: "&eZone: &f{zone} &8| &eStage: &f{stage}"
-  cooldown: "&cCooldown: &e{seconds}s"
-
-# Placeholder Messages (for PlaceholderAPI)
-placeholders:
-  no-zone: "None"
-  no-data: "N/A"
+admin:
+  help: |-
+    <gradient:#a78bfa:#38bdf8><bold>CelestialDungeons</bold></gradient> <gray>admin commands
+    <white>/dcadmin reload <dark_gray>- <gray>reload every config file
+    <white>/dcadmin info <dark_gray>- <gray>zones, sessions and mobs loaded
+    <white>/dcadmin give|take|set <player> <currency> <amount>
+    <white>/dcadmin setlevel <player> <level>
+    <white>/dcadmin setrebirth <player> <rebirths>
+    <white>/dcadmin setenchant <player> <enchant> <level>
+    <white>/dcadmin booster give <player|global> <target> <multiplier> <duration>
+    <white>/dcadmin booster clear <player|global>
+    <white>/dcadmin create <zone> <dark_gray>- <gray>new zone at your position
+    <white>/dcadmin setspawn|addmobspawn|removemobspawn <zone>
+    <white>/dcadmin setboss <zone> [entity]
+    <white>/dcadmin zone list <dark_gray>| <white>/dcadmin setlobby
+  usage: "{prefix}<gray>Usage: <white>{usage}"
+  reloaded: "{prefix}<green>Configuration reloaded in {ms}ms. <gray>Active sessions were kept."
+  info: "{prefix}<gray>Zones: <white>{zones}</white> | Sessions: <white>{sessions}</white> | Mobs: <white>{mobs}</white> | Enchants: <white>{enchants}</white> | Storage: <white>{storage}"
+  unknown-currency: "{prefix}<red>Unknown currency <white>{currency}</white>. <gray>Available: <white>{currencies}"
+  unknown-enchant: "{prefix}<red>Unknown enchant <white>{enchant}</white>."
+  unknown-entity: "{prefix}<red><white>{type}</white> is not a spawnable living entity."
+  unknown-booster-target: "{prefix}<red>Unknown booster target <white>{target}</white>. <gray>Available: <white>{targets}"
+  invalid-multiplier: "{prefix}<red>The multiplier must be a number greater than 1 <gray>(got {input})<red>."
+  invalid-duration: "{prefix}<red>Invalid duration <white>{input}</white>. <gray>Examples: 90, 30m, 1h30m, 2d"
+  currency-give: "{prefix}<green>Gave {amount} <green>to <white>{player}</white>. <gray>Balance: {balance}"
+  currency-take: "{prefix}<green>Took {amount} <green>from <white>{player}</white>. <gray>Balance: {balance}"
+  currency-set: "{prefix}<green>Set the balance of <white>{player}</white> to {balance}<green>."
+  level-set: "{prefix}<green>Set the level of <white>{player}</white> to <yellow>{level}<green>."
+  rebirth-set: "{prefix}<green>Set the rebirths of <white>{player}</white> to <light_purple>{rebirths}<green>."
+  enchant-set: "{prefix}<green>Set {enchant} <green>of <white>{player}</white> to level <white>{level}<green>."
+  booster-given: "{prefix}<green>Gave a <white>x{multiplier}</white> {target} <green>booster to <white>{player}</white> for <white>{time}<green>."
+  booster-cleared: "{prefix}<green>Cleared the boosters of <white>{target}<green>."
+  lobby-set: "{prefix}<green>Lobby set to your position."
+  zone-created: "{prefix}<green>Zone <white>{zone}</white> created at your position. <gray>Edit its mobs in dungeons.yml, then add mob spawns with <white>/dcadmin addmobspawn {zone}</white>."
+  zone-exists: "{prefix}<red>Zone <white>{zone}</white> already exists."
+  zone-invalid-id: "{prefix}<red>Zone ids may only contain a-z, 0-9 and _ (max 32 characters)."
+  zone-save-failed: "{prefix}<red>Could not save dungeons.yml, check the console."
+  zone-spawn-set: "{prefix}<green>Spawn of <white>{zone}</white> set to your position."
+  zone-mobspawn-added: "{prefix}<green>Mob spawn added to <white>{zone}</white> <gray>({count} total)<green>."
+  zone-mobspawn-removed: "{prefix}<green>Removed the nearest mob spawn of <white>{zone}<green>."
+  zone-mobspawn-none: "{prefix}<red>No mob spawn of <white>{zone}</white> within 5 blocks."
+  zone-boss-set: "{prefix}<green>Boss spawn of <white>{zone}</white> set to your position."
+  zone-list-line: " <white>{id} <dark_gray>- {zone} <dark_gray>| <gray>mobs: <white>{mobs}</white>, mob spawns: <white>{spawns}</white>, ready: {ready}"

@@ -1,0 +1,96 @@
+# CelestialDungeons GUI. MiniMessage text, {placeholders} from the README and PlaceholderAPI %placeholders%.
+# Item keys: slot / slots (numbers or "0-8" ranges), material, amount, name, lore, custom-model-data, glow,
+#            skull-owner (PLAYER_HEAD only), action / actions.
+# Actions:   close, refresh, open:<gui file name>, top:<type>, player:<command>, console:<command>,
+#            rebirth, toggle-autorebirth, toggle-autofight, leave
+title: "<dark_gray>Celestial Dungeons"
+size: 45
+filler:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+items:
+  profile:
+    slot: 4
+    material: PLAYER_HEAD
+    skull-owner: true
+    name: "<gradient:#a78bfa:#38bdf8><bold>{player}"
+    lore:
+      - "<gray>Level: <yellow>{level} <dark_gray>({xp_percent}%)"
+      - "<gray>Rebirths: <light_purple>{rebirths}"
+      - ""
+      - "<gray>Money: {balance_money_display}"
+      - "<gray>Souls: {balance_souls_display}"
+      - "<gray>Gems: {balance_gems_display}"
+      - ""
+      - "<yellow>Click to view your stats"
+    action: "open:stats"
+  zones:
+    slot: 20
+    material: COMPASS
+    name: "<aqua><bold>Zones"
+    lore:
+      - "<gray>Travel between dungeon zones"
+      - "<gray>and unlock new ones."
+      - ""
+      - "<gray>Current: {zone_name}"
+      - ""
+      - "<yellow>Click to open"
+    action: "open:zones"
+  enchants:
+    slot: 22
+    material: ENCHANTING_TABLE
+    name: "<light_purple><bold>Enchantments"
+    lore:
+      - "<gray>Upgrade your Celestial Blade."
+      - ""
+      - "<gray>Damage per hit: <red>{damage}"
+      - ""
+      - "<yellow>Click to open"
+    action: "open:enchants"
+  rebirth:
+    slot: 24
+    material: NETHER_STAR
+    glow: true
+    name: "<gold><bold>Rebirth"
+    lore:
+      - "<gray>Reset your progress for a"
+      - "<gray>permanent multiplier."
+      - ""
+      - "<gray>Rebirths: <light_purple>{rebirths}"
+      - "<gray>Required level: <yellow>{rebirth_required_level}"
+      - ""
+      - "<yellow>Click to open"
+    action: "open:rebirth"
+  boosters:
+    slot: 30
+    material: POTION
+    name: "<green><bold>Boosters"
+    lore:
+      - "<gray>Money: <green>x{booster_money}"
+      - "<gray>Souls: <aqua>x{booster_souls}"
+      - "<gray>XP: <yellow>x{booster_xp}"
+      - ""
+      - "<yellow>Click to open"
+    action: "open:boosters"
+  top:
+    slot: 32
+    material: GOLD_BLOCK
+    name: "<yellow><bold>Leaderboards"
+    lore:
+      - "<gray>Kills rank: <white>#{position_kills}"
+      - "<gray>Level rank: <white>#{position_level}"
+      - ""
+      - "<yellow>Click to open"
+    action: "open:top"
+  autofight:
+    slot: 40
+    material: IRON_SWORD
+    name: "<red><bold>Autofight"
+    lore:
+      - "<gray>Automatically attack your"
+      - "<gray>nearest mob."
+      - ""
+      - "<gray>Status: {autofight}"
+      - ""
+      - "<yellow>Click to toggle"
+    action: "toggle-autofight"

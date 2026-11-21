@@ -1,212 +1,122 @@
 name: CelestialDungeons
 version: '${project.version}'
-main: es.celestial.celestialdungeons.CelestialDungeons
+main: net.celestialmc.dungeons.CelestialDungeons
 api-version: '1.21'
-author: Celestial
-description: RPG Dungeon plugin with zones, custom combat, enchantments, and leveling
-website: https://github.com/celestial/celestialdungeons
+description: Core plugin for Dungeons servers - per-player mobs, custom enchants, rebirths, boosters and an addon API.
+author: CelestialMC
 softdepend: [PlaceholderAPI]
 
 commands:
-  celestialdungeons:
-    description: Main CelestialDungeons command
-    usage: /celestialdungeons <reload|help|debug>
-    aliases: [cd, celestial]
-    permission: celestialdungeons.admin
-
-  zones:
-    description: Zone management commands
-    usage: /zones <join|leave|list|info>
-    aliases: [zone, dungeon, dungeons]
-    permission: celestialdungeons.zones.use
-
-  boosters:
-    description: Booster management commands
-    usage: /boosters <list|give|remove>
-    aliases: [booster, boost]
-    permission: celestialdungeons.boosters.use
-
-  crystals:
-    description: Crystal management commands
-    usage: /crystals <give|list>
-    aliases: [crystal]
-    permission: celestialdungeons.crystals.use
-
-  cdcurrency:
-    description: Currency management commands
-    usage: /cdcurrency <balance|give|take|set|reset>
-    aliases: [cdcur, cdmoney]
-    permission: celestialdungeons.currency
-
-  cdlevel:
-    description: Level and XP management commands
-    usage: /cdlevel <check|set|add|remove|addxp|setxp|reset>
-    aliases: [cdlvl, cdxp]
-    permission: celestialdungeons.level
-
+  dungeons:
+    description: Opens the main dungeons menu.
+    usage: /<command>
+    permission: dungeons.command.menu
+  dungeon:
+    description: Travel to a zone, or leave the current one.
+    usage: /<command> [zone|leave]
+    aliases: [zone, zones]
+    permission: dungeons.command.dungeon
+  enchants:
+    description: Opens the sword enchant menu.
+    usage: /<command>
+    aliases: [enchant, upgrades]
+    permission: dungeons.command.enchants
   rebirth:
-    description: Rebirth system commands
-    usage: /rebirth <info|perform|upgrade>
-    aliases: [rb, prestige]
-    permission: celestialdungeons.rebirth.use
-
-  companions:
-    description: Companion system commands
-    usage: /companions <gui|info|fuse>
-    aliases: [companion, comp, pets]
-    permission: celestialdungeons.companions.use
+    description: Opens the rebirth menu, rebirths or toggles auto-rebirth.
+    usage: /<command> [confirm|auto]
+    aliases: [prestige]
+    permission: dungeons.command.rebirth
+  autofight:
+    description: Toggles automatic attacks on your nearest mob.
+    usage: /<command>
+    aliases: [af]
+    permission: dungeons.autofight
+  boosters:
+    description: Shows your active boosters.
+    usage: /<command>
+    aliases: [booster]
+    permission: dungeons.command.boosters
+  stats:
+    description: Shows your dungeon stats, or another player's.
+    usage: /<command> [player]
+    permission: dungeons.command.stats
+  dtop:
+    description: Shows a leaderboard.
+    usage: /<command> [type]
+    aliases: [dungeontop]
+    permission: dungeons.command.top
+  dcadmin:
+    description: CelestialDungeons administration.
+    usage: /<command> <subcommand>
+    aliases: [dungeonsadmin]
+    permission: dungeons.admin
 
 permissions:
-  celestialdungeons.*:
-    description: All CelestialDungeons permissions
-    children:
-      celestialdungeons.admin: true
-      celestialdungeons.zones.*: true
-      celestialdungeons.boosters.*: true
-      celestialdungeons.crystals.*: true
-      celestialdungeons.currency.*: true
-      celestialdungeons.level.*: true
-      celestialdungeons.rebirth.*: true
-      celestialdungeons.companions.*: true
-
-  celestialdungeons.admin:
-    description: Admin commands (reload, debug, etc.)
-    default: op
-
-  celestialdungeons.zones.*:
-    description: All zone permissions
-    children:
-      celestialdungeons.zones.use: true
-      celestialdungeons.zones.admin: true
-
-  celestialdungeons.zones.use:
-    description: Use zones (join/leave)
+  dungeons.player:
+    description: All regular player commands.
     default: true
-
-  celestialdungeons.zones.admin:
-    description: Admin zone commands
-    default: op
-
-  celestialdungeons.boosters.*:
-    description: All booster permissions
     children:
-      celestialdungeons.boosters.use: true
-      celestialdungeons.boosters.give: true
-
-  celestialdungeons.boosters.use:
-    description: Use boosters
+      dungeons.command.menu: true
+      dungeons.command.dungeon: true
+      dungeons.command.enchants: true
+      dungeons.command.rebirth: true
+      dungeons.command.boosters: true
+      dungeons.command.stats: true
+      dungeons.command.top: true
+  dungeons.command.menu:
+    description: Use /dungeons.
     default: true
-
-  celestialdungeons.boosters.give:
-    description: Give boosters to players
+  dungeons.command.dungeon:
+    description: Use /dungeon.
+    default: true
+  dungeons.command.enchants:
+    description: Use /enchants.
+    default: true
+  dungeons.command.rebirth:
+    description: Use /rebirth.
+    default: true
+  dungeons.command.boosters:
+    description: Use /boosters.
+    default: true
+  dungeons.command.stats:
+    description: Use /stats.
+    default: true
+  dungeons.command.top:
+    description: Use /dtop.
+    default: true
+  dungeons.stats.others:
+    description: View the stats of other players with /stats <player>.
+    default: true
+  dungeons.autofight:
+    description: Use /autofight. Tune with dungeons.autofight.speed.<ticks> and dungeons.autofight.range.<blocks>.
     default: op
-
-  celestialdungeons.crystals.*:
-    description: All crystal permissions
+  dungeons.autorebirth:
+    description: Toggle automatic rebirths.
+    default: op
+  dungeons.bypass.requirements:
+    description: Enter any zone without meeting its level, rebirth or cost requirements.
+    default: false
+  dungeons.admin:
+    description: Full access to /dcadmin.
+    default: op
     children:
-      celestialdungeons.crystals.use: true
-      celestialdungeons.crystals.give: true
-
-  celestialdungeons.crystals.use:
-    description: Use crystals
-    default: true
-
-  celestialdungeons.crystals.give:
-    description: Give crystals to players
+      dungeons.admin.reload: true
+      dungeons.admin.economy: true
+      dungeons.admin.progress: true
+      dungeons.admin.booster: true
+      dungeons.admin.zones: true
+  dungeons.admin.reload:
+    description: /dcadmin reload and info.
     default: op
-
-  celestialdungeons.currency.*:
-    description: All currency permissions
-    children:
-      celestialdungeons.currency: true
-      celestialdungeons.currency.balance: true
-      celestialdungeons.currency.give: true
-      celestialdungeons.currency.take: true
-      celestialdungeons.currency.set: true
-      celestialdungeons.currency.reset: true
-
-  celestialdungeons.currency:
-    description: Use currency commands
+  dungeons.admin.economy:
+    description: /dcadmin give, take and set.
     default: op
-
-  celestialdungeons.currency.balance:
-    description: Check currency balance
-    default: true
-
-  celestialdungeons.currency.give:
-    description: Give currency to players
+  dungeons.admin.progress:
+    description: /dcadmin setlevel, setrebirth and setenchant.
     default: op
-
-  celestialdungeons.currency.take:
-    description: Take currency from players
+  dungeons.admin.booster:
+    description: /dcadmin booster.
     default: op
-
-  celestialdungeons.currency.set:
-    description: Set currency for players
+  dungeons.admin.zones:
+    description: /dcadmin zone editing commands and setlobby.
     default: op
-
-  celestialdungeons.currency.reset:
-    description: Reset currency for players
-    default: op
-
-  celestialdungeons.level.*:
-    description: All level permissions
-    children:
-      celestialdungeons.level: true
-      celestialdungeons.level.check: true
-      celestialdungeons.level.set: true
-      celestialdungeons.level.add: true
-      celestialdungeons.level.remove: true
-      celestialdungeons.level.addxp: true
-      celestialdungeons.level.setxp: true
-      celestialdungeons.level.reset: true
-
-  celestialdungeons.level:
-    description: Use level commands
-    default: op
-
-  celestialdungeons.level.check:
-    description: Check player level
-    default: true
-
-  celestialdungeons.level.set:
-    description: Set player level
-    default: op
-
-  celestialdungeons.level.add:
-    description: Add levels to players
-    default: op
-
-  celestialdungeons.level.remove:
-    description: Remove levels from players
-    default: op
-
-  celestialdungeons.level.addxp:
-    description: Add XP to players
-    default: op
-
-  celestialdungeons.level.setxp:
-    description: Set XP for players
-    default: op
-
-  celestialdungeons.level.reset:
-    description: Reset player level and XP
-    default: op
-
-  celestialdungeons.rebirth.*:
-    description: All rebirth permissions
-    children:
-      celestialdungeons.rebirth.use: true
-
-  celestialdungeons.rebirth.use:
-    description: Use rebirth system
-    default: true
-
-  celestialdungeons.companions.*:
-    description: All companion permissions
-    children:
-      celestialdungeons.companions.use: true
-
-  celestialdungeons.companions.use:
-    description: Use companion system
-    default: true

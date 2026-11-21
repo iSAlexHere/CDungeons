@@ -1,150 +1,225 @@
-# CelestialDungeons - Enchantments Configuration Example
-# Copy this file to enchants.yml and configure your enchantments
+# ============================================================================
+#  CelestialDungeons - sword enchants
+#
+#  Common keys
+#    type            behaviour (see the list below)
+#    display-name    MiniMessage
+#    description     lore lines for the enchant menu
+#    icon            material in the enchant menu (+ optional custom-model-data)
+#    max-level
+#    currency        what upgrades cost
+#    cost            base, growth and a formula using {level} = current level
+#                    (the price of the NEXT level), {base} and {growth}
+#    chance          proc chance in percent (0-100), formula using {level}
+#    value           strength of the effect, formula using {level}
+#    required-level / required-rebirths
+#    enabled: false  hides an enchant without deleting it
+#
+#  Types and what "value" means
+#    STAT           passive. + value to the multiplier of "target"
+#                   (damage, xp or a currency id). 0.5 = +50%
+#    CRITICAL       on hit. damage x value
+#    LIGHTNING      on hit. value x hit damage to up to max-targets of your
+#    EXPLOSION      mobs within radius (Lightning and Explosion differ in visuals)
+#    EXECUTE        on hit. kills a mob left at or below value % health
+#    CURRENCY_PROC  on kill. gives value of the "target" currency
+#    SPEED          passive. movement Speed <value> while in a zone
+#    COMMAND        on kill. runs console "commands" ({player}, {amount} = value)
+#
+#  Addon enchants registered through the API can be rebalanced here too: add a
+#  section with the same id.
+# ============================================================================
 
 enchants:
-  # Combat Enchantments
-  life_steal:
-    display-name: "&cLife Steal"
-    description: "Steal health from enemies when attacking"
-    max-level: 10
-    type: "COMBAT"
-    base-chance: 0.10
-    chance-per-level: 0.05
+  sharpness:
+    type: STAT
+    target: damage
+    display-name: "<red>Sharpness"
+    description:
+      - "<gray>Increases the damage of every hit."
+    icon: IRON_SWORD
+    max-level: 500
+    currency: money
+    cost:
+      base: 40
+      growth: 1.07
+      formula: "base * growth ^ level"
+    # Exponential on purpose: zone health grows ~20x per zone, and so does the money to buy this.
+    value: "1.053 ^ level - 1"
 
-  poison_edge:
-    display-name: "&2Poison Edge"
-    description: "Chance to poison enemies on hit"
-    max-level: 5
-    type: "COMBAT"
-    base-chance: 0.15
-    chance-per-level: 0.03
+  greed:
+    type: STAT
+    target: money
+    display-name: "<green>Greed"
+    description:
+      - "<gray>Mobs drop more money."
+    icon: GOLD_INGOT
+    max-level: 500
+    currency: souls
+    cost:
+      base: 15
+      growth: 1.055
+      formula: "base * growth ^ level"
+    value: "0.03 * level"
 
-  fire_strike:
-    display-name: "&6Fire Strike"
-    description: "Set enemies on fire when attacking"
-    max-level: 10
-    type: "COMBAT"
-    base-chance: 0.20
-    chance-per-level: 0.04
+  soul_harvest:
+    type: STAT
+    target: souls
+    display-name: "<aqua>Soul Harvest"
+    description:
+      - "<gray>Mobs drop more souls."
+    icon: SOUL_LANTERN
+    max-level: 500
+    currency: money
+    cost:
+      base: 250
+      growth: 1.075
+      formula: "base * growth ^ level"
+    value: "0.03 * level"
 
-  frost_bite:
-    display-name: "&bFrost Bite"
-    description: "Slow enemies with icy strikes"
-    max-level: 8
-    type: "COMBAT"
-    base-chance: 0.12
-    chance-per-level: 0.04
+  wisdom:
+    type: STAT
+    target: xp
+    display-name: "<yellow>Wisdom"
+    description:
+      - "<gray>Earn more experience per kill."
+    icon: EXPERIENCE_BOTTLE
+    max-level: 300
+    currency: souls
+    cost:
+      base: 25
+      growth: 1.06
+      formula: "base * growth ^ level"
+    value: "0.02 * level"
 
-  critical_edge:
-    display-name: "&e&lCritical Edge"
-    description: "Increased chance for critical hits"
-    max-level: 10
-    type: "COMBAT"
-    base-chance: 0.05
-    chance-per-level: 0.05
+  critical:
+    type: CRITICAL
+    display-name: "<gold>Critical"
+    description:
+      - "<gray>Chance to deal a critical hit."
+    icon: BLAZE_POWDER
+    max-level: 200
+    currency: money
+    required-level: 5
+    cost:
+      base: 500
+      growth: 1.09
+      formula: "base * growth ^ level"
+    chance: "min(50, 5 + 0.25 * level)"
+    value: "2 + 0.01 * level"
 
-  shadow_strike:
-    display-name: "&5Shadow Strike"
-    description: "Deal massive damage from behind"
-    max-level: 5
-    type: "COMBAT"
-    base-chance: 0.08
-    chance-per-level: 0.06
+  lightning:
+    type: LIGHTNING
+    display-name: "<yellow>Lightning"
+    description:
+      - "<gray>Chance to strike nearby mobs"
+      - "<gray>with part of your damage."
+    icon: LIGHTNING_ROD
+    max-level: 300
+    currency: souls
+    required-level: 10
+    radius: 6
+    max-targets: 4
+    cost:
+      base: 100
+      growth: 1.06
+      formula: "base * growth ^ level"
+    chance: "min(25, 2 + 0.1 * level)"
+    value: "0.5 + 0.005 * level"
 
-  boss_slayer:
-    display-name: "&6&lBoss Slayer"
-    description: "Increased damage against bosses"
-    max-level: 10
-    type: "COMBAT"
-    base-chance: 1.00
-    chance-per-level: 0.00
+  explosion:
+    type: EXPLOSION
+    display-name: "<red>Explosion"
+    description:
+      - "<gray>Chance to blow up every mob"
+      - "<gray>around your target."
+    icon: TNT
+    max-level: 200
+    currency: gems
+    required-level: 20
+    radius: 5
+    max-targets: 8
+    cost:
+      base: 10
+      growth: 1.04
+      formula: "base * growth ^ level"
+    chance: "min(20, 1 + 0.1 * level)"
+    value: "1 + 0.01 * level"
 
-  dragon_rage:
-    display-name: "&c&lDragon Rage"
-    description: "Massive damage boost when below 30% health"
-    max-level: 5
-    type: "COMBAT"
-    base-chance: 1.00
-    chance-per-level: 0.00
+  execute:
+    type: EXECUTE
+    display-name: "<dark_red>Execute"
+    description:
+      - "<gray>Chance to instantly finish a mob"
+      - "<gray>that is low on health."
+    icon: NETHERITE_AXE
+    max-level: 250
+    currency: souls
+    required-level: 15
+    affects-bosses: false
+    cost:
+      base: 150
+      growth: 1.06
+      formula: "base * growth ^ level"
+    chance: "min(100, 10 + 0.5 * level)"
+    # Health threshold in percent.
+    value: "min(30, 5 + 0.1 * level)"
 
-  # Utility Enchantments
-  divine_protection:
-    display-name: "&eDiv ine Protection"
-    description: "Chance to block incoming damage"
-    max-level: 10
-    type: "UTILITY"
-    base-chance: 0.08
-    chance-per-level: 0.03
+  gem_finder:
+    type: CURRENCY_PROC
+    target: gems
+    # Multiply the amount by the player's gems multiplier (boosters, permissions, addons).
+    apply-multipliers: true
+    display-name: "<light_purple>Gem Finder"
+    description:
+      - "<gray>Chance to find gems when"
+      - "<gray>killing a mob."
+    icon: AMETHYST_SHARD
+    max-level: 500
+    currency: souls
+    cost:
+      base: 50
+      growth: 1.045
+      formula: "base * growth ^ level"
+    chance: "min(10, 0.5 + 0.02 * level)"
+    value: "1 + floor(level / 50)"
 
-  speed_boost:
-    display-name: "&aSpeed Boost"
-    description: "Gain speed after killing enemies"
-    max-level: 5
-    type: "UTILITY"
-    base-chance: 0.50
-    chance-per-level: 0.10
+  speed:
+    type: SPEED
+    display-name: "<white>Speed"
+    description:
+      - "<gray>Move faster inside zones."
+    icon: SUGAR
+    max-level: 3
+    currency: money
+    cost:
+      base: 25K
+      growth: 20
+      formula: "base * growth ^ level"
+    # Potion level: 1 = Speed I.
+    value: "level"
 
-  regeneration:
-    display-name: "&dRegeneration"
-    description: "Slowly regenerate health in combat"
-    max-level: 10
-    type: "UTILITY"
-    base-chance: 0.15
-    chance-per-level: 0.02
-
-  treasure_hunter:
-    display-name: "&6Treasure Hunter"
-    description: "Increased currency drops"
-    max-level: 10
-    type: "UTILITY"
-    base-chance: 1.00
-    chance-per-level: 0.00
-
-  xp_boost:
-    display-name: "&bXP Boost"
-    description: "Gain extra experience from kills"
-    max-level: 10
-    type: "UTILITY"
-    base-chance: 1.00
-    chance-per-level: 0.00
-
-  # Special Enchantments
-  soul_reaper:
-    display-name: "&5&lSoul Reaper"
-    description: "Collect souls from slain enemies"
-    max-level: 5
-    type: "SPECIAL"
-    base-chance: 0.20
-    chance-per-level: 0.08
-
-  fire_explosion:
-    display-name: "&c&lFire Explosion"
-    description: "Create fire explosions on critical"
-    max-level: 5
-    type: "SPECIAL"
-    base-chance: 0.10
-    chance-per-level: 0.05
-
-  ice_shards:
-    display-name: "&b&lIce Shards"
-    description: "Launch ice projectiles at enemies"
-    max-level: 5
-    type: "SPECIAL"
-    base-chance: 0.12
-    chance-per-level: 0.04
-
-  sand_storm:
-    display-name: "&6&lSand Storm"
-    description: "Create a blinding sandstorm"
-    max-level: 5
-    type: "SPECIAL"
-    base-chance: 0.08
-    chance-per-level: 0.06
-
-  thunder_strike:
-    display-name: "&e&lThunder Strike"
-    description: "Summon lightning on enemies"
-    max-level: 5
-    type: "SPECIAL"
-    base-chance: 0.05
-    chance-per-level: 0.05
+  key_finder:
+    type: COMMAND
+    display-name: "<gold>Key Finder"
+    description:
+      - "<gray>Chance to find a crate key"
+      - "<gray>when killing a mob."
+    icon: TRIPWIRE_HOOK
+    max-level: 200
+    currency: gems
+    required-level: 10
+    cost:
+      base: 25
+      growth: 1.05
+      formula: "base * growth ^ level"
+    chance: "min(2, 0.05 + 0.01 * level)"
+    # Exposed to the commands as {amount}.
+    value: "1"
+    # Console commands run on proc. EMPTY BY DEFAULT: the enchant does nothing until you
+    # add the give-key command of your crates plugin, for example:
+    #   - "crate key give {player} dungeon {amount}"
+    #   - "excellentcrates key give {player} dungeon {amount}"
+    commands: []
+    # Sent to the player on proc. {amount} {enchant}
+    message: "<gold><bold>KEY!</bold> <gray>You found <white>{amount}</white> crate key."

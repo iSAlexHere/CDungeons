@@ -1,497 +1,437 @@
-﻿# CelestialDungeons - RPG Dungeon Plugin
+# CelestialDungeons
 
-**Version:** 2.0.0-CLEAN
-**Author:** Celestial
-**API Version:** 1.13+
-**Minecraft Versions:** 1.13 - 1.20+
+Core plugin for **Dungeons** servers (the EnchantedMC / FadeCloud genre): every player fights
+their own private mobs in tiered zones with a soulbound sword, upgrades custom enchants, levels
+up, rebirths and stacks boosters. Pets, armor sets, perks and totems are intentionally **not**
+included: the core exposes a public API and events for addons to hook into.
 
----
+| | |
+|---|---|
+| Server | Paper **1.21.11** (Paper API only: no NMS, no ProtocolLib) |
+| Java | 21 |
+| Hard dependencies | none |
+| Soft dependencies | PlaceholderAPI |
+| Storage | SQLite (default) or MySQL/MariaDB through a shaded, relocated HikariCP |
 
-## 📋 Descripción
+## Contents
 
-CelestialDungeons es un plugin completo de RPG para Minecraft que permite crear y gestionar dungeons/zonas con:
+- [Installation](#installation)
+- [Create a zone step by step](#create-a-zone-step-by-step)
+- [Commands](#commands)
+- [Permissions](#permissions)
+- [Placeholders](#placeholders)
+- [Configuration files](#configuration-files)
+- [Addon API](#addon-api)
+- [Design decisions](#design-decisions)
+- [Building and testing](#building-and-testing)
 
-- ✨ Sistema de zonas/dungeons con múltiples etapas
-- ⚔️ Sistema de combate personalizado con espadas custom
-- 🎯 Encantamientos personalizados
-- 📊 Sistema de nivelación y experiencia
-- 💰 Múltiples sistemas de monedas
-- 🚀 Boosters temporales (XP, Daño, Moneda)
-- 💎 Sistema de cristales
-- 🎨 Soporte para modelos 3D (ModelEngine)
-- 📈 Barras de jefe, actionbar y barra de XP
-- 🎮 Interfaces gráficas (GUIs)
-- 🔌 API pública para otros plugins
+## Installation
 
----
+1. Build with `mvn clean package` and copy `target/CelestialDungeons-1.0.0.jar` to `plugins/`
+   (not the `original-…` jar, which lacks HikariCP).
+2. Start the server once. `config.yml`, `messages.yml`, `dungeons.yml`, `enchants.yml` and
+   `guis/*.yml` are generated in `plugins/CelestialDungeons/`.
+3. Five example zones ship ready to play but **without locations**, because the plugin cannot
+   know your world. Stand where players should arrive in each one and run:
 
-## 📦 Características
+   ```
+   /dcadmin setspawn crypt
+   /dcadmin setspawn grotto
+   /dcadmin setspawn fortress
+   /dcadmin setspawn citadel
+   /dcadmin setspawn sanctum
+   ```
 
-### Sistema de Zonas
-- Dungeons configurables con múltiples etapas
-- Sesiones por zona con límite de jugadores
-- Progresión automática de etapas
-- Sistema de recompensas
-- Teleportación automática
+   That is enough to play: with no mob spawn points, mobs appear in a ring around the zone spawn.
+4. Optional: `/dcadmin setlobby` where `/dungeon leave` should send players.
+5. Join, type `/dungeon crypt` (or `/dungeons` for the menu) and hit something.
 
-### Sistema de Combate
-- Daño personalizado basado en espadas y nivel
-- Probabilidad de golpes críticos
-- Boss bars mostrando vida de mobs
-- Encantamientos que se activan aleatoriamente
+Requirements for the worlds you use: difficulty must not be **peaceful** (hostile mob types are
+removed by the server there). For MySQL, edit `storage` in `config.yml` and restart.
 
-### Sistema de Progresión
-- Niveles de jugador con XP
-- Fórmula configurable de XP requerido
-- Boosters de XP temporales
-- Barra de XP visual
+## Create a zone step by step
 
-### Sistema de Economía
-- Múltiples tipos de monedas
-- Drops configurables por mob
-- Boosters de moneda
-- Sistema de cristales
+1. Stand at the arrival point and run `/dcadmin create ruins`. A zone with a placeholder zombie
+   and a boss is written to `dungeons.yml`, using your position as the spawn.
+2. Walk to each place mobs should appear and run `/dcadmin addmobspawn ruins`. Add as many as you
+   like; each mob picks a random point (plus `mobs.spawn-spread`). Made a mistake? Stand near the
+   point and run `/dcadmin removemobspawn ruins` (removes the nearest one within 5 blocks).
+3. Optional: stand where the boss should appear and run `/dcadmin setboss ruins [entity]`,
+   e.g. `/dcadmin setboss ruins ravager`. Without it the boss uses a random mob spawn.
+4. Open `dungeons.yml` and edit the zone: name, icon, `order`, requirements, mobs and boss.
 
-### Managers Principales
-- **ZoneManager** - Gestión de zonas/dungeons
-- **MobManager** - Gestión de mobs custom
-- **SwordManager** - Espadas personalizadas
-- **EnchantManager** - Encantamientos custom
-- **LevelingManager** - Sistema de XP y niveles
-- **CurrencyManager** - Sistema de monedas
-- **BoosterManager** - Multiplicadores temporales
-- **GuiManager** - Interfaces gráficas
-- **BossBarManager** - Barras de jefe
-- **ModelManager** - Modelos 3D
+   ```yaml
+   zones:
+     ruins:
+       display-name: "<yellow>Sunken Ruins"
+       icon: CHISELED_SANDSTONE
+       order: 6
+       required-level: 90
+       required-rebirths: 1
+       unlock-cost: { currency: money, amount: 50B }
+       radius: 60                 # auto-leave beyond 60 blocks from the spawn (0 = off)
+       max-mobs: 10               # per-player cap for this zone (optional)
+       spawn: "world,120.5,64,-30.5,90,0"
+       mob-spawns: ["world,125.5,64,-30.5,0,0", "world,115.5,64,-26.5,0,0"]
+       mobs:
+         husk:
+           type: HUSK
+           name: "<yellow>Ruin Husk"
+           health: 90M            # custom double health, any size
+           damage: 12             # damage dealt to the player (0 = passive target)
+           weight: 70
+           xp: 600K
+           rewards: { money: 2.2M, souls: 5K }
+           equipment: { hand: GOLDEN_SWORD, helmet: GOLDEN_HELMET }
+       boss:
+         type: RAVAGER
+         name: "<gold><bold>Ruin Colossus"
+         health: 20B
+         damage: 20
+         every-kills: 250         # zone kills needed to summon the player's boss
+         time-limit: 180          # seconds before it escapes
+         scale: 1.4
+         xp: 100M
+         rewards: { money: 1.5B, souls: 4M, gems: 500 }
+   ```
+5. Run `/dcadmin reload`. Players already inside zones keep their session and mobs.
+6. `/dcadmin zone list` shows every zone and whether it is ready.
 
----
+## Commands
 
-## 🛠️ Instalación
+### Players
 
-1. Descarga el archivo JAR compilado
-2. Coloca el archivo en la carpeta `plugins/` de tu servidor
-3. Reinicia el servidor
-4. Configura los archivos en `plugins/CelestialDungeons/`
+| Command | Description |
+|---|---|
+| `/dungeons` | Main menu |
+| `/dungeon` | Zone selector menu |
+| `/dungeon <zone>` | Travel to a zone (unlocks it the first time if requirements are met) |
+| `/dungeon leave` | Leave the current zone (to the lobby, if set) |
+| `/enchants` | Enchant menu: left click +1, right click +10, shift click = max affordable |
+| `/rebirth` | Rebirth menu |
+| `/rebirth confirm` | Rebirth immediately |
+| `/rebirth auto` | Toggle auto-rebirth (needs `dungeons.autorebirth`) |
+| `/autofight` | Toggle automatic attacks on your nearest mob |
+| `/boosters` | Active personal and global boosters |
+| `/stats [player]` | Your stats, or another player's (online or offline) |
+| `/dtop [type]` | Leaderboards: `kills`, `level`, `rebirths` or any currency id |
 
-### Dependencias
+Aliases: `/zone`, `/zones`, `/enchant`, `/upgrades`, `/prestige`, `/af`, `/booster`, `/dungeontop`.
 
-**Requeridas:**
-- Spigot/Paper 1.13+
-- Java 8+
+### Admin (`/dcadmin`, alias `/dungeonsadmin`)
 
-**Opcionales:**
-- PlaceholderAPI (para placeholders)
-- ModelEngine (para modelos 3D)
+| Command | Description |
+|---|---|
+| `/dcadmin reload` | Reload every config file without touching sessions or profiles |
+| `/dcadmin info` | Zones, active sessions, live mobs, storage type |
+| `/dcadmin give\|take\|set <player> <currency> <amount>` | Edit a balance. Amounts accept suffixes (`1.5M`) |
+| `/dcadmin setlevel <player> <level>` | |
+| `/dcadmin setrebirth <player> <rebirths>` | |
+| `/dcadmin setenchant <player> <enchant> <level>` | |
+| `/dcadmin booster give <player\|global> <target> <multiplier> <duration>` | Target: a currency id, `xp`, `damage` or `all`. Duration: `90`, `30m`, `1h30m`, `2d` |
+| `/dcadmin booster clear <player\|global>` | |
+| `/dcadmin create <zone>` | New zone at your position |
+| `/dcadmin setspawn <zone>` | |
+| `/dcadmin addmobspawn <zone>` / `removemobspawn <zone>` | |
+| `/dcadmin setboss <zone> [entity]` | Boss spawn at your position, optional entity type |
+| `/dcadmin zone list` | (`/dcadmin zone <action> <zone>` also works for all zone actions) |
+| `/dcadmin setlobby` | |
 
----
+All player-targeting admin commands work on **offline** players too (anyone who has joined
+before), from the console as well, so they are safe to use in crate/vote/store rewards.
+Every command has tab completion.
 
-## ⚙️ Configuración
+## Permissions
 
-### config.yml
+| Permission | Default | Description |
+|---|---|---|
+| `dungeons.player` | everyone | Parent of all `dungeons.command.*` below |
+| `dungeons.command.menu` / `.dungeon` / `.enchants` / `.rebirth` / `.boosters` / `.stats` / `.top` | everyone | The matching command |
+| `dungeons.stats.others` | everyone | `/stats <player>` |
+| `dungeons.autofight` | op | `/autofight` |
+| `dungeons.autofight.speed.<ticks>` | – | Ticks between automatic hits (lowest wins, default 20, floor `autofight.min-interval-ticks`) |
+| `dungeons.autofight.range.<blocks>` | – | Autofight reach (highest wins, default 5, cap `autofight.max-range`) |
+| `dungeons.autorebirth` | op | Toggle auto-rebirth |
+| `dungeons.multiplier.<type>.<n>` | – | Permanent multiplier, highest wins. `<type>` = `money`, `souls`, `gems`, `xp`, `damage` or any currency. `dungeons.multiplier.money.2` = x2, `dungeons.multiplier.xp.1.5` = x1.5 |
+| `dungeons.bypass.requirements` | nobody | Enter any zone ignoring level/rebirth/cost |
+| `dungeons.admin` | op | Everything in `/dcadmin` (parent of the nodes below) |
+| `dungeons.admin.reload` / `.economy` / `.progress` / `.booster` / `.zones` | op | Subsets of `/dcadmin` |
+
+Numeric nodes are re-read every 10 seconds per player.
+
+## Placeholders
+
+The same keys work in three places:
+
+- **inside the plugin's own configs** (scoreboard, sword lore, GUIs) as `{key}`
+- **PlaceholderAPI** as `%cdungeons_key%` (plain text, no colors)
+- PlaceholderAPI placeholders of other plugins (`%vault_rank%`…) are also resolved inside the
+  scoreboard, sword lore and GUIs when PlaceholderAPI is installed.
+
+`<currency>` is `money`, `souls`, `gems` or any currency you add. `<type>` is `damage`, `xp` or a currency.
+
+| Key | Value |
+|---|---|
+| `player` | Player name |
+| `level`, `max_level` | Dungeon level / configured maximum |
+| `xp`, `xp_raw` | Current xp, formatted / raw |
+| `xp_required`, `xp_required_raw` | XP needed for the next level |
+| `xp_percent`, `xp_bar` | Progress to the next level (0-100 / bar; the bar is MiniMessage, configs only) |
+| `rebirths`, `rebirth_points`, `rebirth_points_raw` | |
+| `rebirth_required_level`, `rebirth_cost`, `rebirth_next_points`, `rebirth_ready` | Requirements of the next rebirth |
+| `rebirth_multiplier_<type>`, `rebirth_next_multiplier_<type>` | Rebirth multiplier now / after the next rebirth |
+| `kills`, `kills_raw`, `boss_kills`, `boss_kills_raw` | |
+| `balance_<currency>` | Short format (`1.23M`) |
+| `balance_<currency>_raw` | Full number |
+| `balance_<currency>_display` | With the currency's own format (`$1.23M`) |
+| `multiplier_<type>` | Final multiplier from every source combined |
+| `booster_<type>` | Booster-only multiplier (personal x global) |
+| `enchant_<id>` | Level of an enchant |
+| `damage` | Damage of one hit with the current multipliers |
+| `zone`, `zone_name` | Current zone id (`none`) / display name |
+| `zone_kills`, `mobs_alive` | Kills in the current zone / own mobs alive |
+| `boss_progress`, `boss_required` | Kills towards the zone boss / kills needed |
+| `autofight`, `autorebirth` | Enabled / Disabled |
+| `position_<board>` | Player's rank on a leaderboard (`-` if outside the cached top) |
+| `top_<board>_<n>_name` | Name at position n (`top_money_1_name`) |
+| `top_<board>_<n>_value`, `top_<board>_<n>_value_raw` | Value at position n |
+
+Boards: `kills`, `level`, `rebirths` and every currency id. `top_*` placeholders need no player,
+so they work in holograms.
+
+## Configuration files
+
+| File | Contents |
+|---|---|
+| `config.yml` | Storage, number suffixes, currencies, mob behaviour, combat, sword, levels, rebirth, boosters, multiplier mode, autofight, action bar, scoreboard, leaderboards, sounds |
+| `messages.yml` | Every player-facing message (MiniMessage). `""` disables a message |
+| `dungeons.yml` | Zones, mobs and bosses |
+| `enchants.yml` | Enchants: type, max level, currency, cost/chance/value formulas |
+| `guis/*.yml` | `main`, `zones`, `enchants`, `rebirth`, `boosters`, `stats`, `top`. Any extra file becomes a static menu you can open with the `open:<file>` action |
+
+Formulas (`+ - * / % ^`, parentheses, `min max floor ceil round sqrt abs log log10 pow`) are used
+for enchant cost/chance/value (`level`, `base`, `growth`), the xp curve (`level`) and everything
+in `rebirth` (`rebirths`). Any number in a config can use a suffix: `2.5M`, `40B`, `1.2Qa`.
+
+**Adding a currency**: add a block under `currencies` in `config.yml` and `/dcadmin reload`. It
+immediately works in mob rewards, enchant costs, boosters, `/dcadmin give`, `/dtop <id>`,
+permissions (`dungeons.multiplier.<id>.<n>`) and placeholders.
+
+**Key Finder** ships with an empty `commands` list (the core cannot know your crates plugin), so it
+does nothing until you add your give-key command in `enchants.yml`.
+
+### Default balance
+
+Each example zone has roughly 20x the health and 14x the money of the previous one. Sharpness is
+exponential (`1.053 ^ level - 1`) with a `1.07 ^ level` cost, tuned so that a player who just paid
+for a zone needs about 5-10 hits per mob there. Unlock costs: free, 15K, 750K, 40M, 2.5B; level
+requirements 1, 10, 25, 45, 70; first rebirth at level 80. These numbers come from the formulas,
+not from long play sessions: treat them as a sensible starting point and tune to taste.
+
+## Addon API
+
+Add the plugin jar as a `provided` dependency and declare it in your addon's `plugin.yml`:
 
 ```yaml
-# Configuración general
-general:
-  debug: false
-  language: "en"
-
-# Base de datos
-database:
-  method: "h2"  # h2, mysql
-  h2:
-    file: "eddungeons_data"
-
-# Zonas
-zones:
-  allow-multiple-sessions: false
-  teleport-on-join: true
-  auto-start: true
-
-# Combate
-combat:
-  custom-damage: true
-  damage-multiplier: 0.1
-  critical-chance: 0.15
-  critical-multiplier: 1.5
-
-# Nivelación
-leveling:
-  starting-level: 1
-  max-level: 100
-  base-xp-per-level: 100
-  xp-multiplier: 1.5
+depend: [CelestialDungeons]
 ```
 
-### zones.yml
+`DungeonsAPI` is registered in Bukkit's `ServicesManager`; `DungeonsAPI.get()` is a shortcut.
+All API calls must be made on the main thread, and UUID-based methods work on online players.
 
-```yaml
-zones:
-  example_dungeon:
-    display-name: "&6&lExample Dungeon"
-    description: "A challenging dungeon"
-    max-players: 5
-    enabled: true
-    spawn-location:
-      world: "world"
-      x: 0
-      y: 64
-      z: 0
-    stages:
-      1:
-        mobs:
-          - zombie_warrior
-          - skeleton_archer
-        mob-count: 5
-      2:
-        mobs:
-          - boss_zombie
-        mob-count: 1
-```
+### What you get
 
-### mobs.yml
+- **`DungeonsAPI`**: read/modify currencies, level, xp, rebirths, rebirth points and enchant levels;
+  current zone and the player's own mobs; enter/leave a zone; deal damage on a player's behalf;
+  final multipliers; boosters; register `MultiplierProvider`s and custom enchants.
+- **`MultiplierProvider`**: one method, `getMultiplier(player, type)`, plugged into the single
+  multiplier calculation used for every hit and every reward.
+- **`Enchant`**: subclass it to add enchants. They appear in the menu and on the sword, are bought
+  with the normal upgrade flow, and can be rebalanced from `enchants.yml` by adding a section with
+  the same id.
+- **Events** (package `net.celestialmc.dungeons.api.event`):
 
-```yaml
-mobs:
-  zombie_warrior:
-    display-name: "&cZombie Warrior"
-    entity-type: "ZOMBIE"
-    max-health: 200
-    damage: 15
-    defense: 5
-    is-boss: false
-    model-id: "zombie_warrior_model"
-    drops:
-      coins: 100
-      xp: 50
-```
+| Event | Cancellable | Editable |
+|---|---|---|
+| `DungeonMobDamageEvent` | yes | damage (`getCause()`: MELEE, AUTOFIGHT, ENCHANT, CUSTOM) |
+| `DungeonMobKillEvent` | no | rewards map (currency -> amount) and xp |
+| `DungeonBossSpawnEvent` | yes | – |
+| `DungeonBossKillEvent` | no | same as mob kill (it extends `DungeonMobKillEvent`, so mob-kill listeners get bosses too) |
+| `PlayerLevelUpEvent` | no | – |
+| `PlayerRebirthEvent` | yes | rebirth points |
+| `EnchantUpgradeEvent` | yes | total cost |
+| `EnchantProcEvent` | yes | value |
+| `DungeonEnterEvent` | yes | – |
+| `DungeonLeaveEvent` | no | – (`getReason()`) |
 
-### swords.yml
+### Example addon
 
-```yaml
-swords:
-  legendary_sword:
-    display-name: "&6&lLegendary Sword"
-    material: "DIAMOND_SWORD"
-    base-damage: 50
-    custom-model-data: 1001
-    lore:
-      - "&7A legendary weapon"
-      - "&eBase Damage: &f50"
-    enchantments:
-      - "sharpness"
-      - "fire_aspect"
-```
-
-### enchants.yml
-
-```yaml
-enchants:
-  sharpness:
-    display-name: "&cSharpness"
-    description: "Increases damage"
-    max-level: 10
-    type: "COMBAT"
-    base-chance: 0.1
-    chance-per-level: 0.05
-```
-
----
-
-## 📝 Comandos
-
-### Comandos Principales
-
-| Comando | Descripción | Permiso |
-|---------|-------------|---------|
-| `/CelestialDungeons reload` | Recarga la configuración | `CelestialDungeons.admin` |
-| `/CelestialDungeons debug` | Activa/desactiva modo debug | `CelestialDungeons.admin` |
-| `/CelestialDungeons help` | Muestra ayuda | - |
-
-### Comandos de Zonas
-
-| Comando | Descripción | Permiso |
-|---------|-------------|---------|
-| `/zones` | Abre GUI de zonas | `CelestialDungeons.zones.use` |
-| `/zones join <zona>` | Unirse a una zona | `CelestialDungeons.zones.use` |
-| `/zones leave` | Salir de la zona actual | `CelestialDungeons.zones.use` |
-| `/zones list` | Lista todas las zonas | `CelestialDungeons.zones.use` |
-| `/zones info <zona>` | Información de una zona | `CelestialDungeons.zones.use` |
-
-### Comandos de Boosters
-
-| Comando | Descripción | Permiso |
-|---------|-------------|---------|
-| `/boosters` | Abre GUI de boosters | `CelestialDungeons.boosters.use` |
-| `/boosters list` | Lista boosters activos | `CelestialDungeons.boosters.use` |
-| `/boosters give <jugador> <tipo> <multiplicador> <duración>` | Dar booster | `CelestialDungeons.boosters.give` |
-| `/boosters remove <jugador> <tipo>` | Quitar booster | `CelestialDungeons.boosters.give` |
-
-**Tipos de boosters:** `XP`, `DAMAGE`, `CURRENCY`, `DROP_RATE`
-
-### Comandos de Cristales
-
-| Comando | Descripción | Permiso |
-|---------|-------------|---------|
-| `/crystals give <jugador> <tipo> <cantidad>` | Dar cristales | `CelestialDungeons.crystals.give` |
-| `/crystals list [jugador]` | Lista cristales | `CelestialDungeons.crystals.use` |
-
----
-
-## 🔌 API para Desarrolladores
-
-### Maven
-
-```xml
-<dependency>
-    <groupId>es.celestial</groupId>
-    <artifactId>CelestialDungeons</artifactId>
-    <version>2.0.0-CLEAN</version>
-    <scope>provided</scope>
-</dependency>
-```
-
-### Uso Básico
+A pets addon that multiplies money, boosts damage against bosses, gives bonus souls on boss kills
+and adds a custom "Vampire" enchant:
 
 ```java
-// Obtener instancia del API
-EdDungeonsAPI api = EdDungeonsAPI.getInstance();
+package com.example.pets;
 
-// Zonas
-api.joinZone(player, "dungeon_1");
-api.leaveZone(player);
-boolean inZone = api.isInZone(player.getUniqueId());
+import net.celestialmc.dungeons.api.DungeonsAPI;
+import net.celestialmc.dungeons.api.event.DungeonBossKillEvent;
+import net.celestialmc.dungeons.api.event.DungeonMobDamageEvent;
+import net.celestialmc.dungeons.enchant.Enchant;
+import net.celestialmc.dungeons.enchant.EnchantContext;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.plugin.java.JavaPlugin;
 
-// Niveles y XP
-int level = api.getPlayerLevel(player.getUniqueId());
-api.addXP(player, 100.0);
-api.setPlayerLevel(player.getUniqueId(), 50);
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
-// Monedas
-double coins = api.getCurrency(player.getUniqueId(), "coins");
-api.addCurrency(player.getUniqueId(), "coins", 500);
-api.removeCurrency(player.getUniqueId(), "coins", 100);
+public final class PetsAddon extends JavaPlugin implements Listener {
 
-// Boosters
-api.activateBooster(player.getUniqueId(), BoosterType.XP, 2.0, 3600);
-boolean hasBooster = api.hasBooster(player.getUniqueId(), BoosterType.DAMAGE);
+    /** Your own cache: equipped pet level per player. Never hit a database from a provider. */
+    private final Map<UUID, Integer> petLevels = new ConcurrentHashMap<>();
 
-// Espadas
-api.giveSword(player, "legendary_sword");
-double damage = api.getPlayerSwordDamage(player);
+    @Override
+    public void onEnable() {
+        DungeonsAPI api = DungeonsAPI.get();
 
-// Encantamientos
-int enchantLevel = api.getEnchantLevel(player.getUniqueId(), "sharpness");
-api.addEnchantLevel(player.getUniqueId(), "sharpness", 1);
+        // 1. Join the unified multiplier calculation: +2% money per pet level.
+        api.registerMultiplierProvider(this, (player, type) ->
+                type.equals("money") ? 1.0 + 0.02 * petLevels.getOrDefault(player.getUniqueId(), 0) : 1.0);
 
-// Cristales
-api.addCrystals(player.getUniqueId(), "attack", 10);
-int crystals = api.getCrystals(player.getUniqueId(), "attack");
-```
+        // 2. A custom enchant, bought and displayed like the built-in ones.
+        api.registerEnchant(this, new VampireEnchant());
 
-### Eventos Personalizados
+        getServer().getPluginManager().registerEvents(this, this);
+    }
 
-```java
-// Ejemplo de listener para eventos de zona
-@EventHandler
-public void onZoneJoin(PlayerJoinZoneEvent event) {
-    Player player = event.getPlayer();
-    Zone zone = event.getZone();
-    // Tu código aquí
+    /** 3. Modify damage: pets deal +50% to bosses. */
+    @EventHandler(ignoreCancelled = true)
+    public void onDamage(DungeonMobDamageEvent event) {
+        if (event.getMob().isBoss() && petLevels.containsKey(event.getPlayer().getUniqueId())) {
+            event.setDamage(event.getDamage() * 1.5);
+        }
+    }
+
+    /** 4. Edit rewards: double souls from bosses and pay a bonus through the API. */
+    @EventHandler
+    public void onBossKill(DungeonBossKillEvent event) {
+        event.setReward("souls", event.getReward("souls") * 2);
+        Player player = event.getPlayer();
+        DungeonsAPI.get().addBalance(player.getUniqueId(), "gems", 5);
+    }
+
+    /** Heals the player on kill. value = half hearts healed. */
+    private static final class VampireEnchant extends Enchant {
+
+        VampireEnchant() {
+            super("vampire");
+            setDisplayName("<dark_red>Vampire");
+            setDescription(List.of("<gray>Chance to heal when you kill a mob."));
+            setIcon(Material.REDSTONE);
+            setMaxLevel(50);
+            setCurrency("souls");
+            setCost(200, 1.08, "base * growth ^ level");
+            setChance("min(50, 5 + level)");
+            setValue("1 + level / 10");
+        }
+
+        @Override
+        public Trigger trigger() {
+            return Trigger.KILL;
+        }
+
+        @Override
+        public void proc(EnchantContext context) {
+            Player player = context.player();
+            player.heal(context.value());
+        }
+    }
 }
 ```
 
----
+Providers and enchants registered by an addon are removed automatically when it disables.
 
-## 📊 Estructura del Proyecto
+## Design decisions
 
-```
-CelestialDungeons-FromScratch/
-├── src/main/
-│   ├── java/es/celestial/CelestialDungeons/
-│   │   ├── CelestialDungeons.java (Clase principal)
-│   │   ├── api/
-│   │   │   └── EdDungeonsAPI.java
-│   │   ├── command/
-│   │   │   ├── MainCommand.java
-│   │   │   ├── ZoneCommand.java
-│   │   │   ├── BoosterCommand.java
-│   │   │   └── CrystalCommand.java
-│   │   ├── config/
-│   │   │   └── ConfigManager.java
-│   │   ├── database/
-│   │   │   └── DatabaseManager.java
-│   │   ├── listener/
-│   │   │   ├── PlayerListener.java
-│   │   │   ├── CombatListener.java
-│   │   │   ├── ZoneListener.java
-│   │   │   └── InventoryListener.java
-│   │   ├── manager/
-│   │   │   ├── ZoneManager.java
-│   │   │   ├── MobManager.java
-│   │   │   ├── SwordManager.java
-│   │   │   ├── EnchantManager.java
-│   │   │   ├── LevelingManager.java
-│   │   │   ├── CurrencyManager.java
-│   │   │   ├── BoosterManager.java
-│   │   │   ├── CrystalManager.java
-│   │   │   ├── GuiManager.java
-│   │   │   ├── BossBarManager.java
-│   │   │   ├── ActionbarManager.java
-│   │   │   ├── XpBarManager.java
-│   │   │   ├── ActionManager.java
-│   │   │   ├── SummaryManager.java
-│   │   │   └── ModelManager.java
-│   │   ├── model/
-│   │   │   ├── Zone.java
-│   │   │   ├── ZoneSession.java
-│   │   │   ├── DungeonMob.java
-│   │   │   ├── MobInstance.java
-│   │   │   ├── CustomSword.java
-│   │   │   └── CustomEnchant.java
-│   │   └── util/
-│   │       ├── Logger.java
-│   │       └── MessageUtil.java
-│   └── resources/
-│       ├── plugin.yml
-│       ├── config.yml
-│       └── messages.yml
-└── pom.xml
-```
+The brief left these open; this is what was chosen and why.
 
----
+**Gameplay**
 
-## 🏗️ Compilación
+- **Zones are sessions, not regions.** A player is "in" a zone after `/dungeon <zone>` (or the
+  menu) and leaves by command, changing world, disconnecting or, if `radius` is set, walking away.
+  No WorldGuard needed, and one arena can be shared by every player.
+- **Unlocks are permanent** until a rebirth resets them. The level/rebirth requirement and cost
+  are checked once; entering an unlocked zone is always free.
+- **Mobs are static.** "No vanilla AI" is done with `setAI(false)`: mobs do not walk. The plugin
+  turns them to face the player and, for mobs with `damage > 0`, hits the player in melee range.
+  At most `mobs.max-attackers` (default 1) mob hits per attack interval, and each kill heals
+  `combat.heal-on-kill` (default 1), so an active or autofighting player out-heals a crowd while
+  an idle one is still in danger. Set a mob's `damage` to 0 for a passive target.
+- **Dying in a zone** respawns the player at the zone spawn with their session and mobs intact.
+- **Rejoining** puts the player back into the zone they logged out in (`dungeon.rejoin-last-zone`).
+- **The sword stores nothing.** Only the owner's UUID is on the item (PDC); enchant levels live in
+  the profile and the lore is a rendering of it. Deleting or duplicating the item can never lose
+  or duplicate progress. A foreign or duplicate sword is removed the next time the sword is checked.
+- **Sword movement**: by default it can be rearranged inside the player's own inventory but not
+  dropped, put in any container, moved to the offhand, crafting grid or armor slots, placed in
+  item frames or lost on death. `sword.lock-slot: true` pins it completely.
+- **Hits need the sword in hand** (`combat.require-sword`), and manual hits are rate limited
+  (`combat.min-hit-interval-ms`, default 20/s). The sword removes the vanilla attack cooldown.
+- **Speed** gives movement speed inside zones. **Sharpness, Greed, Soul Harvest and Wisdom** are
+  one enchant type (`STAT`) with different targets, so you can add "Gem Greed" in config alone.
+- **Execute** ignores bosses by default (`affects-bosses`).
+- **Boosters** with the same target and multiplier extend each other; different ones stack
+  additively or only the strongest counts (`boosters.stackable`). Personal boosters pause while
+  offline by default; global ones run on wall-clock time.
+- **Multipliers** from different sources multiply together by default (`multipliers.mode`).
+- **Rebirth points** are a stored stat with no built-in shop: they exist for your perks addon
+  (`getRebirthPoints` / `takeRebirthPoints`).
+- **Leaderboards** show the top 100 per board, refreshed every 5 minutes; a player outside the
+  cached top has no position.
+
+**Technical**
+
+- **One database thread.** All SQL runs on a single FIFO thread. A quit-save is therefore always
+  written before the load of the same player's next login, which closes the usual relog dupe /
+  rollback window without locks. Profiles are snapshotted on the main thread and written in one
+  transaction.
+- **Login**: the profile is loaded in `AsyncPlayerPreLoginEvent`. If it cannot be loaded the login
+  is refused rather than letting someone play without data. If a second login for the same account
+  raced the first session's save, it is refused once ("please reconnect") instead of using stale data.
+- **Offline edits** (`/dcadmin` on offline players) are queued per player and applied one at a
+  time, so several reward commands in a row cannot overwrite each other.
+- **Per-player indexes.** Each session holds its own mob list; lookups by entity are a hash get.
+  Nothing ever scans world entities. One repeating task (every 10 ticks) serves all sessions,
+  autofight iterates only players who enabled it.
+- **Reload** replaces zone/enchant definitions and re-points live sessions at the new objects.
+  Profiles, sessions and mobs are untouched; open menus are closed.
+- **Death animation** is the vanilla one; the mob's name is cleared first because vanilla logs
+  every named entity death to the console.
+- **Commands are declared in `plugin.yml`** (classic Bukkit commands), per the brief.
+- **Not supported**: Folia (the Bukkit scheduler is used) and sharing one MySQL database between
+  several servers at the same time (there is no cross-server locking or sync).
+- `mob.MobEntityFactory` and `DungeonManager#setTeleporter` exist so the logic can be tested on
+  MockBukkit, which lacks some entity calls. The plugin always uses the Paper implementations.
+
+## Building and testing
 
 ```bash
-# Compilar con Maven
 mvn clean package
-
-# El JAR se generará en target/CelestialDungeons-2.0.0-CLEAN.jar
 ```
 
----
+Produces `target/CelestialDungeons-1.0.0.jar` and runs 41 tests:
 
-## 🎯 Características Técnicas
+- `UtilTest`: formulas, number formatting/parsing, durations, locations.
+- `PluginIntegrationTest`: enables the real plugin on [MockBukkit](https://github.com/MockBukkit/MockBukkit)
+  with the default configs and a temporary SQLite file, and covers profiles and relogs, admin
+  commands (online and offline), enchant purchases, multipliers, boosters, levels, rebirth, zones,
+  kills and rewards, bosses, autofight, reload, zone editing, menus, placeholders, leaderboards
+  and the API.
 
-### Base de Datos
-- Soporte H2 (embebida) y MySQL
-- Tablas: player_data, player_currency, zone_sessions, player_enchants, player_boosters, player_crystals
-- Auto-save configurable
-- Caché de datos en memoria
-
-### Rendimiento
-- Sistema de caché para datos de jugadores
-- Tareas asíncronas para guardado
-- Límite de mobs por zona
-- Limpieza automática de entidades
-
-### Integr aciones
-- PlaceholderAPI (placeholders custom)
-- ModelEngine (modelos 3D)
-- Vault (próximamente)
-
----
-
-## 📖 Ejemplos de Uso
-
-### Crear una Zona Completa
-
-1. **Editar zones.yml:**
-```yaml
-zones:
-  fire_temple:
-    display-name: "&c&lFire Temple"
-    description: "A dangerous temple filled with fire creatures"
-    max-players: 4
-    enabled: true
-    spawn-location:
-      world: "world"
-      x: 100
-      y: 64
-      z: 200
-    stages:
-      1:
-        mobs: ["fire_zombie"]
-        mob-count: 10
-      2:
-        mobs: ["fire_skeleton"]
-        mob-count: 15
-      3:
-        mobs: ["fire_boss"]
-        mob-count: 1
-```
-
-2. **Configurar Mobs en mobs.yml:**
-```yaml
-mobs:
-  fire_zombie:
-    display-name: "&cFire Zombie"
-    entity-type: "ZOMBIE"
-    max-health: 150
-    damage: 20
-    drops:
-      coins: 50
-      gems: 10
-```
-
-3. **Unirse a la zona:**
-```
-/zones join fire_temple
-```
-
----
-
-## 🐛 Solución de Problemas
-
-### El plugin no carga
-- Verifica que tienes Java 8+ instalado
-- Revisa la consola para errores
-- Asegúrate de que el archivo JAR esté en la carpeta plugins/
-
-### Los mobs no aparecen
-- Verifica que la zona tenga un spawn-location configurado
-- Revisa que los mobs existan en mobs.yml
-- Activa debug mode: `/CelestialDungeons debug`
-
-### La base de datos no guarda
-- Revisa los permisos de la carpeta de plugins
-- Para MySQL, verifica credenciales en config.yml
-- Revisa la consola para errores SQL
-
----
-
-## 📜 Licencia
-
-Este proyecto ha sido creado completamente desde cero como versión limpia (sin ofuscación) de CelestialDungeons.
-
----
-
-## 💬 Soporte
-
-Para reportar bugs o sugerir características:
-- Abre un issue en GitHub
-- Contacta al desarrollador
-
----
-
-## ✨ Créditos
-
-**Desarrollador Original:** Celestial
-**Versión Limpia:** 2.0.0-CLEAN
-**Fecha:** 2025
-
----
-
-## 📝 Changelog
-
-### v2.0.0-CLEAN (2025-01-11)
-- ✨ Reescritura completa del código desde cero
-- 🎯 Código 100% sin ofuscación
-- 📚 Documentación completa
-- 🔌 API pública para desarrolladores
-- ⚡ Optimizaciones de rendimiento
-- 🎨 Arquitectura limpia y mantenible
-
----
-
-**¡Disfruta creando dungeons épicos con CelestialDungeons!** 🎮⚔️
+`live-test/bot.js` is the [mineflayer](https://github.com/PrismarineJS/mineflayer) script used to
+smoke-test against a real Paper 1.21.11 server with two clients (per-player visibility, combat,
+autofight, menus, relog). It expects an offline-mode server on port 25599 and the path of a FIFO
+feeding the server console as its argument.
